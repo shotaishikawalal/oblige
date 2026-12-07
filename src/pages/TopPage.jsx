@@ -1415,6 +1415,9 @@ const SCROLL_WORDS = ["立地を見る", "客層を見る", "動線を見る", "
 // 言葉ごとにキャラが替わる（鍵＝物件／スマホ＝客層／椅子と色見本＝動線と内装／料理＝収益／的＝見立て）
 const SCROLL_CHARS = ["/hero-char-find.png", "/hero-char-reach.png", "/hero-char-design.png", "/hero-char-serve.png", "/hero-char-shape.png"];
 
+const TURN_FRAMES = 72;
+const turnSrc = (i) => `/char3d/turn_${String(i).padStart(2, "0")}.webp`;
+
 function HeroScroll() {
   const { t, lang } = useLang();
   const h = t.hero;
@@ -1433,6 +1436,18 @@ function HeroScroll() {
 
   // 次のキャラ画像を先に読んでおく（切り替えでちらつかないように）
   useEffect(() => { SCROLL_CHARS.forEach(src => { const im = new Image(); im.src = src; }); }, []);
+
+  // 既定＝Meshyで作った鍵の女の子（立体）をスクロールで1回転させる（2026-12-07 既定に）
+  //   72コマ＝5°刻み。歩き出しは正面、歩きながら1回転して、右端で正面に戻る
+  //   ?char=flat … 前の版（言葉ごとに手描きのキャラが入れ替わる）
+  const char3d = !(typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("char") === "flat");
+  const frameRef = useRef(null);
+  const lastFrame = useRef(1);
+  useEffect(() => {
+    if (!char3d) return;
+    for (let i = 1; i <= TURN_FRAMES; i++) { const im = new Image(); im.src = turnSrc(i); }
+  }, [char3d]);
 
   // 吹き出し：言葉を1字ずつ打って、消して、次へ
   useEffect(() => {
@@ -1464,6 +1479,10 @@ function HeroScroll() {
       const tw = textRef.current ? textRef.current.scrollWidth : vw * 3;
       if (textRef.current) textRef.current.style.transform = `translate3d(${vw * 0.08 - a * (tw - vw * 0.7)}px, 0, 0)`;
       if (walkerRef.current) walkerRef.current.style.left = `${8 + a * 66}%`;
+      if (char3d && frameRef.current) {
+        const f = 1 + (Math.round(a * TURN_FRAMES) % TURN_FRAMES);
+        if (f !== lastFrame.current) { frameRef.current.src = turnSrc(f); lastFrame.current = f; }
+      }
       if (tagRef.current) tagRef.current.style.opacity = String(1 - b * 1.6);
       const rad = b * Math.hypot(vw, window.innerHeight) * 0.62;
       if (holeRef.current) holeRef.current.style.clipPath = `circle(${rad}px at 50% 52%)`;
@@ -1488,7 +1507,7 @@ function HeroScroll() {
 
         {/* 歩くキャラ＋吹き出し */}
         <div ref={walkerRef} aria-hidden="true" style={{
-          position: "absolute", left: "8%", top: "50%", width: "clamp(140px, 15vw, 230px)",
+          position: "absolute", left: "8%", top: "50%", width: char3d ? "clamp(200px, 22vw, 340px)" : "clamp(140px, 15vw, 230px)",
           transform: "translate(-50%, -38%)", zIndex: 2,
         }}>
           <div style={{
@@ -1502,10 +1521,15 @@ function HeroScroll() {
               borderRight: `2px solid ${C.text}`, borderBottom: `2px solid ${C.text}`,
               transform: "translate(-50%, -5px) rotate(45deg)" }} />
           </div>
+          {char3d ? (
+            <img ref={frameRef} src={turnSrc(1)} alt="" width="440" height="440"
+              style={{ width: "100%", height: "auto", display: "block", animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
+          ) : (
           <div key={wIdx} style={{ animation: "heroCharPop 0.35s cubic-bezier(0.22, 1, 0.36, 1)" }}>
-            <img src={SCROLL_CHARS[wIdx]} alt="" style={{ width: "100%", display: "block",
-              animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
-          </div>
+              <img src={SCROLL_CHARS[wIdx]} alt="" style={{ width: "100%", display: "block",
+                animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
+            </div>
+          )}
         </div>
 
         {/* キャッチ（日本語） */}
