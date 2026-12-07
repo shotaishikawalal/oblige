@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/LanguageContext";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 /* ── Anti-spam system (5 layers) ──
    1. Honeypot field — hidden input that only bots fill
@@ -42,9 +43,9 @@ const inputBase = {
 };
 
 const labelStyle = {
-  fontFamily: F.label,
-  fontSize: 10,
-  letterSpacing: 3,
+  fontFamily: F.body,
+  fontSize: 12,
+  letterSpacing: 1,
   textTransform: "uppercase",
   color: C.textMuted,
   marginBottom: 8,
@@ -53,6 +54,7 @@ const labelStyle = {
 
 export default function ContactPage() {
   const { t } = useLang();
+  usePageMeta("無料相談・お問い合わせ", "物件探し・内装設計・施工・開業準備・集客のご相談はこちらから。相談・見積りは無料です。");
   const categories = t.contactPage.categories;
   const [form, setForm] = useState({
     company: "",
@@ -74,7 +76,7 @@ export default function ContactPage() {
 
   const update = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return; // prevent double submit
 
@@ -105,7 +107,23 @@ export default function ContactPage() {
 
     setError("");
     setSubmitting(true);
-    setSubmitted(true);
+    try {
+      const r = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, website: honeypot, elapsed }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) {
+        setSubmitted(true);
+        return;
+      }
+      const known = data.error && t.contactPage.errors[data.error];
+      setError(known || t.contactPage.errors.sendFailed);
+    } catch {
+      setError(t.contactPage.errors.sendFailed);
+    }
+    setSubmitting(false);
   };
 
   if (submitted) {
@@ -353,9 +371,9 @@ export default function ContactPage() {
                   />
                 </div>
                 {error && (
-                  <p style={{
-                    fontFamily: F.body, fontSize: 12,
-                    color: C.accent, marginTop: 8,
+                  <p role="alert" style={{
+                    fontFamily: F.body, fontSize: 14, fontWeight: 700,
+                    color: "#A33600", marginTop: 8,
                   }}>{error}</p>
                 )}
               </div>
@@ -364,24 +382,24 @@ export default function ContactPage() {
             {/* Submit */}
             <Reveal delay={0.22}>
               <button
-                type="submit"
+                type="submit" disabled={submitting} aria-busy={submitting}
                 style={{
-                  fontFamily: F.label,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: 4,
+                  fontFamily: F.body,
+                  fontSize: 14,
+                  fontWeight: 700,
+                  letterSpacing: 2,
                   textTransform: "uppercase",
                   color: C.white,
                   background: C.dark,
                   border: "none",
                   padding: "18px 56px",
-                  cursor: "pointer",
+                  cursor: submitting ? "wait" : "pointer", opacity: submitting ? 0.6 : 1,
                   transition: `background ${timing.fast}`,
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 12,
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = C.accent; }}
+                onMouseEnter={e => { e.currentTarget.style.background = C.accentDark; }}
                 onMouseLeave={e => { e.currentTarget.style.background = C.dark; }}
               >
                 {t.contactPage.send}
@@ -389,6 +407,11 @@ export default function ContactPage() {
                   <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12,5 19,12 12,19" />
                 </svg>
               </button>
+              {/* Click trigger — answers "is this free / when will they reply" right at the button */}
+              <p style={{
+                fontFamily: F.body, fontSize: 12, lineHeight: 1.8,
+                color: C.textMuted, marginTop: 14,
+              }}>{t.contactPage.sendNote}</p>
             </Reveal>
           </form>
 

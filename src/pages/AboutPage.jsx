@@ -2,6 +2,7 @@ import { useState } from "react";
 import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/LanguageContext";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 /* ═══════════════════════════════════════════════════════
    oblige! — About Page
@@ -96,7 +97,7 @@ function CEOMessage({ t }) {
             {t.about.message.paragraphs.map((para, i) => (
               <Reveal key={i} delay={0.1 + i * 0.05}>
                 <p style={{
-                  fontFamily: F.body, fontSize: "clamp(13px, 1.1vw, 15px)",
+                  fontFamily: F.body, fontSize: "clamp(15px, 1.1vw, 15px)",
                   lineHeight: 2.4, color: C.text, letterSpacing: "0.04em",
                   marginTop: i === 0 ? 0 : 24,
                 }}>
@@ -163,7 +164,7 @@ function PhilosophySection({ t }) {
 
         <Reveal delay={0.25}>
           <p style={{
-            fontFamily: F.body, fontSize: "clamp(13px, 1.1vw, 15px)",
+            fontFamily: F.body, fontSize: "clamp(15px, 1.1vw, 15px)",
             lineHeight: 2.4, color: "rgba(255,255,255,0.6)",
             maxWidth: 560, margin: "0 auto",
             letterSpacing: "0.04em", whiteSpace: "pre-line",
@@ -298,6 +299,7 @@ function AboutCTA({ t }) {
 /* ═══════ ABOUT PAGE ═══════ */
 export default function AboutPage() {
   const { t } = useLang();
+  usePageMeta("私たちについて", "obligeの代表挨拶・理念・会社概要。銀座・北新地を起点に、夜の街の事業を空間づくりから集客までワンストップでプロデュースします。");
   return (
     <div>
       <AboutHero t={t} />

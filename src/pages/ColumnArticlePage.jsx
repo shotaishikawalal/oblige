@@ -3,6 +3,7 @@ import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
 import { Reveal } from "../components/ui/Reveal";
 import { articles } from "../data/articles";
 import { useLang } from "../i18n/LanguageContext";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 /* ═══════════════════════════════════════════════════════
    oblige! — Column Article Detail Page
@@ -89,6 +90,8 @@ export default function ColumnArticlePage() {
   const { t } = useLang();
   const { id } = useParams();
   const article = articles.find(a => a.id === id);
+  const lead = article?.body?.find(b => b.type === "lead")?.text;
+  usePageMeta(article ? article.title : "記事が見つかりません", lead);
 
   if (!article) {
     return (
@@ -299,7 +302,7 @@ export default function ColumnArticlePage() {
                       }}>{a.category}</span>
                     </div>
                     <h3 style={{
-                      fontFamily: F.body, fontSize: "clamp(13px, 1.1vw, 15px)",
+                      fontFamily: F.body, fontSize: "clamp(15px, 1.1vw, 15px)",
                       fontWeight: 500, color: C.text, lineHeight: 1.8,
                       letterSpacing: "0.02em",
                     }}>{a.title}</h3>

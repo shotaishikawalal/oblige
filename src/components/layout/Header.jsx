@@ -90,7 +90,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav — stacked EN + JA */}
-          <nav className="hide-mobile" style={{ display: "flex", alignItems: "center", gap: 28 }}>
+          <nav className="nav-wide" style={{ display: "flex", alignItems: "center", gap: 28 }}>
             {navLinks.map(l => (
               <Link
                 key={l.path}
@@ -119,12 +119,15 @@ export default function Header() {
                 <span style={{
                   fontFamily: F.body, fontSize: 9, fontWeight: 400,
                   color: C.textMuted, lineHeight: 1,
-                }}>{l.subJa}</span>
+                }}>{lang === "ja" ? l.subJa : "\u00a0"}</span>
               </Link>
             ))}
 
+            {/* Consultation CTA — always visible (hp-consult: CTA in header) */}
+            <CtaButton label={t.nav.cta} />
+
             {/* Language Switcher */}
-            <div style={{ display: "flex", alignItems: "center", marginLeft: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", marginLeft: 4 }}>
               {langOptions.map((opt, i) => (
                 <span key={opt.code}>
                   {i > 0 && (
@@ -150,24 +153,27 @@ export default function Header() {
             </div>
           </nav>
 
-          {/* Mobile Burger */}
+          {/* Mobile: CTA + Burger (44px tap targets) */}
+          <div className="nav-narrow" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <CtaButton label={t.nav.cta} compact />
           <button
-            className="hide-desktop"
             onClick={() => setMenuOpen(!menuOpen)}
-            style={{ width: 32, height: 32, position: "relative" }}
+            style={{ width: 44, height: 44, position: "relative", marginRight: -6 }}
             aria-label="Menu"
+            aria-expanded={menuOpen}
           >
             {[0, 1, 2].map(i => (
               <span key={i} style={{
-                position: "absolute", left: 4, width: 24, height: 1.5,
+                position: "absolute", left: 10, width: 24, height: 1.5,
                 background: C.text,
-                top: menuOpen ? 15 : 10 + i * 5,
+                top: menuOpen ? 21 : 16 + i * 5,
                 opacity: menuOpen && i === 1 ? 0 : 1,
                 transform: menuOpen ? (i === 0 ? "rotate(45deg)" : i === 2 ? "rotate(-45deg)" : "none") : "none",
                 transition: `all ${timing.fast} ease`,
               }} />
             ))}
           </button>
+          </div>
         </div>
       </header>
 
@@ -185,11 +191,18 @@ export default function Header() {
               to={l.path}
               onClick={(e) => { handleNavClick(e, l.path); setMenuOpen(false); }}
               style={{
+                display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
                 fontFamily: F.label, fontSize: 14, fontWeight: 500,
                 letterSpacing: 4, color: C.text, textTransform: "uppercase",
               }}
             >
               {l.label}
+              {lang === "ja" && (
+                <span style={{
+                  fontFamily: F.body, fontSize: 12, fontWeight: 400,
+                  letterSpacing: 1, color: C.textMuted, textTransform: "none",
+                }}>{l.subJa}</span>
+              )}
             </Link>
           ))}
 
@@ -221,5 +234,30 @@ export default function Header() {
         </div>
       )}
     </>
+  );
+}
+
+/* Header consultation button — accent fill, the one loud element in the header.
+   Always links to the contact page (not the #contact anchor) so the form is one tap away. */
+function CtaButton({ label, compact = false }) {
+  return (
+    <Link
+      to="/contact"
+      style={{
+        display: "inline-flex", alignItems: "center", justifyContent: "center",
+        minHeight: 44,
+        padding: compact ? "0 14px" : "0 22px",
+        borderRadius: 999,
+        background: C.accent, color: C.text,
+        fontFamily: F.body, fontSize: compact ? 12 : 13, fontWeight: 700,
+        letterSpacing: compact ? 0.5 : 1, whiteSpace: "nowrap",
+        textDecoration: "none",
+        transition: `background ${timing.fast}`,
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = C.accentDark; }}
+      onMouseLeave={e => { e.currentTarget.style.background = C.accent; }}
+    >
+      {label}
+    </Link>
   );
 }

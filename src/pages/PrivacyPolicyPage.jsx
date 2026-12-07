@@ -1,6 +1,7 @@
 import { C, F, spacing } from "../styles/design-tokens";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/LanguageContext";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 /* ═══════════════════════════════════════════════════════
    oblige! — Privacy Policy Page
@@ -8,6 +9,7 @@ import { useLang } from "../i18n/LanguageContext";
 
 export default function PrivacyPolicyPage() {
   const { t } = useLang();
+  usePageMeta("プライバシーポリシー", "obligeの個人情報の取り扱いについて。");
   const policies = t.privacy.policies;
 
   return (
@@ -48,7 +50,7 @@ export default function PrivacyPolicyPage() {
           <Reveal>
             <p style={{
               fontFamily: F.body,
-              fontSize: "clamp(13px, 1vw, 15px)",
+              fontSize: "clamp(15px, 1vw, 15px)",
               lineHeight: 2.2,
               color: C.text,
               marginBottom: 64,
@@ -75,7 +77,7 @@ export default function PrivacyPolicyPage() {
                 </div>
                 <p style={{
                   fontFamily: F.body,
-                  fontSize: "clamp(13px, 1vw, 15px)",
+                  fontSize: "clamp(15px, 1vw, 15px)",
                   lineHeight: 2.2,
                   color: C.textMuted,
                   whiteSpace: "pre-line",
@@ -98,7 +100,7 @@ export default function PrivacyPolicyPage() {
               }}>{t.privacy.contactTitle}</h3>
               <p style={{
                 fontFamily: F.body,
-                fontSize: "clamp(13px, 1vw, 15px)",
+                fontSize: "clamp(15px, 1vw, 15px)",
                 lineHeight: 2,
                 color: C.textMuted,
                 whiteSpace: "pre-line",

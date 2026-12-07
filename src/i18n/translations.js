@@ -13,14 +13,15 @@ export const translations = {
       column: "Column",
       company: "Company",
       contact: "Contact",
+      cta: "無料で相談する",
     },
 
     // Hero (TopPage)
     hero: {
       title: "NIGHT TIME PRODUCTION",
       sub: "NIGHT TIME ECONOMY. TOTAL PRODUCTION.",
-      headlineLine1: "夜を、ちゃんと",
-      headlineLine2: "狙え。",
+      headlineLine1: "夜の街の、",
+      headlineLine2: "見立て屋。",
       headlineAccent: "。",
       precisionEn: "Precision",
       precisionTail: "creates value.",
@@ -45,13 +46,14 @@ export const translations = {
         { num: "当てる", suffix: "", label: "Hit", subLabel: "言いっぱなしにせず形にする" },
       ],
       tagline: "6 BUSINESSES. ONE AIM.",
-      taglineSub: "まず見立ててから、夜の事業を動かす。",
+      taglineSub: "銀座・北新地のクラブ・ラウンジ・バーを、\n物件探しから内装設計・施工・集客までワンストップで。",
+      pills: ["考え方", "事業内容", "無料で相談する"],
       vertical: "OBLIGE INC.",
       gunze: {
-        orbitTile: "OBLIGE · NIGHT TIME PRODUCTION · 夜を、狙え · ",
+        orbitTile: "OBLIGE · NIGHT TIME PRODUCTION · 夜の街の、見立て屋 · ",
         hiddenMessage: "よく見つけましたね",
-        headlinePre: "夜を、",
-        headlineAccent: "狙え",
+        headlinePre: "夜の街の、",
+        headlineAccent: "見立て屋",
         headlinePost: "。",
         dartNote: "一番近くにあった。",
       },
@@ -65,18 +67,21 @@ export const translations = {
       target: {
         label: "的を射る",
         sub: "Precision",
+        benefit: "出店してから「場所を間違えた」を防ぐ。",
         desc: "矢を放つ前に、\n的そのものを見立てる",
         detail: "夜の事業の本当の的は、競合の真似でも流行でもない。立地の癖、客層の動き、法規の隙間、収益の構造。そこまで見立てて、ようやく最初の一矢を放つ。",
       },
       surprise: {
         label: "狙いを変える",
         sub: "Reframe",
+        benefit: "「どこかで見た店」にしない。",
         desc: "見立てを変え、\n新しい狙いをつくる",
         detail: "最初に見えている正解だけが、正解とは限らない。空間設計、ブランディング、マーケティングまで一貫して見直すことで、夜の事業にまだない狙いをつくる。",
       },
       loop: {
         label: "義務を果たす",
         sub: "Commitment",
+        benefit: "開業して終わりにしない。運営とSNSまで伴走する。",
         desc: "最後まで責任を持ち、\n信頼に応え続ける",
         detail: "obligeの語源は「義務を負う」。プロジェクトの完了は、私たちにとってゴールではなくスタート。オープン後のフォローアップ、運営改善の提案、SNS運用のサポートまで、責任を持って伴走し続ける。その姿勢が、次のご依頼につながっている。",
       },
@@ -85,6 +90,12 @@ export const translations = {
     },
 
     // Business section
+    works: {
+      sectionEn: "Works",
+      sectionJa: "施工実績",
+      more: "内装デザインの実績を見る",
+    },
+
     business: {
       sectionEn: "Business",
       sectionJa: "事業内容",
@@ -320,12 +331,12 @@ export const translations = {
       heading: "Find Your Mark.",
       desc: "あなたの事業の的を、まず一緒に見立てます。\n相談・見積りは無料です。",
       labels: {
-        company: "Company",
-        name: "Name",
-        email: "Email",
-        phone: "Phone",
-        category: "Category",
-        message: "Message",
+        company: "会社名",
+        name: "お名前",
+        email: "メールアドレス",
+        phone: "電話番号",
+        category: "ご相談の種類",
+        message: "ご相談内容",
         spam: "スパム防止",
         required: "*",
       },
@@ -351,8 +362,10 @@ export const translations = {
         tooFast: "送信が早すぎます。少し時間をおいて、もう一度お試しください。",
         hasUrl: "URLを含むメッセージは送信できません。",
         wrongAnswer: "計算の答えが正しくありません。",
+        sendFailed: "送信できませんでした。お手数ですが info@oblige.jp へ直接メールでお送りください。",
       },
-      send: "Send",
+      send: "無料で相談する",
+      sendNote: "相談・見積りは無料です。内容を確認のうえ、2営業日以内にご連絡します。",
       success: {
         heading: "Thank you",
         body: "お問い合わせいただきありがとうございます。\n内容を確認の上、2営業日以内にご連絡いたします。",
@@ -478,6 +491,7 @@ export const translations = {
       column: "Column",
       company: "Company",
       contact: "Contact",
+      cta: "Free consultation",
     },
 
     hero: {
@@ -509,7 +523,8 @@ export const translations = {
         { num: "Hit", suffix: "", label: "Build", subLabel: "Turn the proposal into reality" },
       ],
       tagline: "6 BUSINESSES. ONE AIM.",
-      taglineSub: "We read the mark properly before moving the night business.",
+      taglineSub: "Clubs, lounges and bars in Ginza and Kitashinchi — from site search and interior design to build and marketing, all in one place.",
+      pills: ["Approach", "Business", "Free consultation"],
       vertical: "OBLIGE INC.",
       gunze: {
         orbitTile: "OBLIGE · NIGHT TIME PRODUCTION · AIM THE NIGHT · ",
@@ -545,6 +560,12 @@ export const translations = {
       },
       tagline: "Define the mark. Move the night.",
       taglineSub: "'Oblige' means to be obligated, to do a favor, to please.\nTotal production specialized in the nighttime economy.",
+    },
+
+    works: {
+      sectionEn: "Works",
+      sectionJa: "Selected Works",
+      more: "View interior design works",
     },
 
     business: {
@@ -806,8 +827,10 @@ export const translations = {
         tooFast: "Submission too fast. Please try again.",
         hasUrl: "Messages containing URLs cannot be sent.",
         wrongAnswer: "Incorrect answer to the math question.",
+        sendFailed: "We could not send your message. Please email us directly at info@oblige.jp.",
       },
       send: "Send",
+      sendNote: "Consultations and estimates are free. We will reply within 2 business days.",
       success: {
         heading: "Thank you",
         body: "Thank you for your inquiry.\nWe will review your message and get back to you within 2 business days.",
@@ -929,6 +952,7 @@ export const translations = {
       column: "Column",
       company: "Company",
       contact: "Contact",
+      cta: "免费咨询",
     },
 
     hero: {
@@ -960,7 +984,8 @@ export const translations = {
         { num: "命中", suffix: "", label: "Hit", subLabel: "不止提案，也负责落地" },
       ],
       tagline: "6 BUSINESSES. ONE AIM.",
-      taglineSub: "先认真判断，再推动夜间事业。",
+      taglineSub: "银座・北新地的俱乐部、酒廊与酒吧——从选址、室内设计、施工到集客，一站式服务。",
+      pills: ["理念", "事业内容", "免费咨询"],
       vertical: "OBLIGE INC.",
       gunze: {
         orbitTile: "OBLIGE · NIGHT TIME PRODUCTION · 瞄准夜晚 · ",
@@ -996,6 +1021,12 @@ export const translations = {
       },
       tagline: "确定靶心，推动夜晚。",
       taglineSub: "oblige意为「承担义务」「施予恩义」「使人欢喜」。\n专注于夜间经济的综合制作。",
+    },
+
+    works: {
+      sectionEn: "Works",
+      sectionJa: "施工案例",
+      more: "查看室内设计案例",
     },
 
     business: {
@@ -1257,8 +1288,10 @@ export const translations = {
         tooFast: "提交过快，请稍后再试。",
         hasUrl: "包含URL的消息无法发送。",
         wrongAnswer: "计算答案不正确。",
+        sendFailed: "发送失败。请直接发送邮件至 info@oblige.jp。",
       },
       send: "Send",
+      sendNote: "咨询与报价均免费。我们将在2个工作日内与您联系。",
       success: {
         heading: "Thank you",
         body: "感谢您的咨询。\n我们将在确认内容后于2个工作日内与您联系。",
