@@ -81,6 +81,71 @@ ul, ol { list-style: none; }
   color: rgba(255,255,255,0.7) !important;
 }
 
+/* ═══════ BUSINESS CARD v2（2026-12-08）═══════
+   触れたとき：オレンジが下から上がる → 左上のマークがその場で大きくなる → 的から輪が1つ広がる。
+   PCはマウスを乗せている間（:hover）。スマホはタップした瞬間だけ（.is-on を BusinessGrid.jsx が付けて、
+   動きを見せてからページへ進む）。スマホで :hover を使うと、戻ったあとも色が残るので使わない */
+.biz-card { container-type: size; }
+.biz-wash {
+  position: absolute;
+  inset: 0;
+  background: #FF5A00;
+  transform: translateY(101%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+.biz-photo, .biz-shade {
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.biz-chip {
+  width: 48px;
+  height: 48px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+.biz-chip svg {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.biz-ink { transition: color 0.3s ease, background-color 0.3s ease; }
+/* 的から広がる輪（ふだんは見えない）。大きさ＝的の外径（升の 7/24） */
+.biz-hit {
+  position: absolute;
+  width: 29.17%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #111;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@keyframes bizHit {
+  0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0;    transform: translate(-50%, -50%) scale(3.6); }
+}
+.biz-card:focus-visible {
+  outline: 3px solid #FF5A00;
+  outline-offset: 3px;
+}
+.biz-card.is-on .biz-wash { transform: translateY(0); }
+.biz-card.is-on .biz-photo { opacity: 0; transform: scale(1.05); }
+.biz-card.is-on .biz-shade { opacity: 0; }
+.biz-card.is-on .biz-chip { width: 40cqh; height: 40cqh; background-color: transparent !important; }
+.biz-card.is-on .biz-chip svg { width: 100%; height: 100%; }
+.biz-card.is-on .biz-hit { animation: bizHit 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s 1; }
+.biz-card.is-on .biz-ink { color: #111 !important; background-color: transparent !important; }
+@media (hover: hover) and (pointer: fine) {
+  .biz-card:hover .biz-wash { transform: translateY(0); }
+  .biz-card:hover .biz-photo { opacity: 0; transform: scale(1.05); }
+  .biz-card:hover .biz-shade { opacity: 0; }
+  .biz-card:hover .biz-chip { width: 40cqh; height: 40cqh; background-color: transparent !important; }
+  .biz-card:hover .biz-chip svg { width: 100%; height: 100%; }
+  .biz-card:hover .biz-hit { animation: bizHit 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s 1; }
+  .biz-card:hover .biz-ink { color: #111 !important; background-color: transparent !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .biz-hit { animation: none !important; }
+}
+
 /* ═══════ MARQUEE TICKER ═══════ */
 @keyframes marqueeScroll {
   0%   { transform: translateX(0); }
@@ -846,14 +911,15 @@ ul, ol { list-style: none; }
   /* ── Business bento grid → stacked ── */
   .bento-grid {
     grid-template-columns: 1fr !important;
-    grid-template-rows: auto !important;
+    grid-template-rows: none !important;
   }
   .bento-grid > * {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
-  .bento-grid > *:first-child {
-    min-height: 320px;
+  /* 6枚とも同じ高さ（2026-12-08） */
+  .bento-grid {
+    grid-auto-rows: 236px !important;
   }
 
   /* ── Philosophy icons → keep 3 columns, tighter ── */
