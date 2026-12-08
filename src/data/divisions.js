@@ -5,7 +5,7 @@ export const divisions = [
     path: "/construction",
     nameJa: "建設事業",
     nameEn: "Construction",
-    tagline: "狙った夜は、ミリで決まる。",
+    tagline: "開店日から逆算して、建てる。",
     description: "営業時間が始まる瞬間から逆算する建築・施工。許認可対応から工程管理まで、狙った品質をミリ単位でつくり込みます。",
     strengths: [
       { title: "許認可対応", desc: "深夜営業に必要な各種許認可・届出をワンストップで対応" },
@@ -34,7 +34,7 @@ export const divisions = [
     nameJa: "不動産事業",
     nameEn: "Real Estate",
     tagline: "当たる物件は、見つけ方が違う。",
-    description: "入る人の動線から、物件を選ぶ。立地・条件・法規・収益性を見立て、事業の的に合う土台を探します。",
+    description: "入る人の動線から、物件を選ぶ。立地・条件・法規・収益性を見立てて、夜の店に向く物件を探します。",
     strengths: [
       { title: "物件の目利き", desc: "ナイトタイム業態に適した立地・条件を見極める専門知識" },
       { title: "リノベーション提案", desc: "既存物件のポテンシャルを最大限に引き出すリノベ企画" },
@@ -61,7 +61,7 @@ export const divisions = [
     path: "/interior-design",
     nameJa: "インテリア設計事業",
     nameEn: "Interior Design",
-    tagline: "空間に、ブランドの的を仕込む。",
+    tagline: "座った瞬間に、店の格が伝わる。",
     description: "ブランドの輪郭が、空間の輪郭になる。銀座・北新地を中心に、照明・素材・動線まで一貫して設計します。",
     strengths: [
       { title: "ナイトシーン専門の設計力", desc: "照明・音響・動線を知り尽くした空間設計" },
@@ -89,8 +89,8 @@ export const divisions = [
     path: "/food-beverage",
     nameJa: "飲食事業",
     nameEn: "Food & Beverage",
-    tagline: "小さな一杯から、夜の的を射る。",
-    description: "キッチンカーを活用したグリーンスムージー販売を中心に、夜の過ごし方に新しい狙いをつくります。イベント出店やコラボレーションも展開しています。",
+    tagline: "緑の一杯を、夜の街へ。",
+    description: "キッチンカーでグリーンスムージーを販売しています。ナイトイベントへの出店や、店舗・ブランドとのコラボメニューにも対応します。",
     strengths: [
       { title: "キッチンカー運営", desc: "機動力を活かした柔軟な出店・営業" },
       { title: "グリーンスムージー", desc: "健康志向のオリジナルブランドを展開" },
@@ -114,8 +114,8 @@ export const divisions = [
     path: "/marketing",
     nameJa: "SNS/WEB広告事業",
     nameEn: "Digital Marketing",
-    tagline: "集客の的は、AIで動く。",
-    description: "SNS運用・WEB広告・ウェブサイト制作、そしてAI活用による運用自動化。業界を知り尽くしたマーケターが、人とAIの両輪で集客の的を狙います。",
+    tagline: "席が埋まるまで、発信を止めない。",
+    description: "SNS運用・WEB広告・ウェブサイト制作に、AIによる運用の自動化を組み合わせます。夜の店の集客に絞り、人とAIの両方で運用します。",
     strengths: [
       { title: "ナイトタイム特化SNS運用", desc: "業界特有のターゲット・時間帯を熟知した運用" },
       { title: "WEB広告運用", desc: "Google・Meta広告を活用した効率的な集客" },
