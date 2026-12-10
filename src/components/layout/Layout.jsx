@@ -12,14 +12,22 @@ function useAwayTitle() {
   useEffect(() => {
     const away = t?.hero?.awayTitle;
     if (!away) return;
-    const original = document.title;
+    // Remember the page's own title at the moment the tab is hidden,
+    // so per-page titles (usePageMeta) are restored correctly.
+    let saved = null;
     const onVis = () => {
-      document.title = document.hidden ? away : original;
+      if (document.hidden) {
+        saved = document.title;
+        document.title = away;
+      } else if (saved) {
+        document.title = saved;
+        saved = null;
+      }
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
-      document.title = original;
+      if (saved) document.title = saved;
     };
   }, [t]);
 }

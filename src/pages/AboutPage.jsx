@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
+import { C, F, fontSize, spacing } from "../styles/design-tokens";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/LanguageContext";
+import { usePageMeta } from "../hooks/usePageMeta";
+import ContactCTA from "../components/ui/ContactCTA";
 
 /* ═══════════════════════════════════════════════════════
    oblige! — About Page
@@ -41,7 +42,7 @@ function AboutHero({ t }) {
         <Reveal>
           <p style={{
             fontFamily: F.label, fontSize: fontSize.label,
-            letterSpacing: 4, color: C.accent, textTransform: "uppercase",
+            letterSpacing: 4, color: C.accentText, textTransform: "uppercase",
             fontWeight: 500, marginBottom: 16,
           }}>About</p>
         </Reveal>
@@ -79,13 +80,13 @@ function CEOMessage({ t }) {
         }}>
           {/* Photo */}
           <Reveal>
-            <div style={{ overflow: "hidden" }}>
+            <div style={{ overflow: "hidden", maxWidth: 480 }}>
               <img
-                src="/251206-074.jpg"
+                src="/ceo-kayama.jpg"
                 alt="代表 香山 達也"
                 style={{
                   width: "100%", height: "auto", objectFit: "cover",
-                  aspectRatio: "3 / 4",
+                  aspectRatio: "3 / 4", objectPosition: "50% 30%",
                 }}
               />
             </div>
@@ -96,8 +97,8 @@ function CEOMessage({ t }) {
             {t.about.message.paragraphs.map((para, i) => (
               <Reveal key={i} delay={0.1 + i * 0.05}>
                 <p style={{
-                  fontFamily: F.body, fontSize: "clamp(13px, 1.1vw, 15px)",
-                  lineHeight: 2.4, color: C.text, letterSpacing: "0.04em",
+                  fontFamily: F.body, fontSize: fontSize.body,
+                  lineHeight: 2.0, color: C.textBody, letterSpacing: "0.02em", maxWidth: "36em",
                   marginTop: i === 0 ? 0 : 24,
                 }}>
                   {para}
@@ -108,7 +109,7 @@ function CEOMessage({ t }) {
             <Reveal delay={0.3}>
               <div style={{ marginTop: 48 }}>
                 <p style={{
-                  fontFamily: F.label, fontSize: 10, letterSpacing: 3,
+                  fontFamily: F.label, fontSize: 12, letterSpacing: 3,
                   color: C.textDim, textTransform: "uppercase", marginBottom: 8,
                 }}>{t.about.message.ceoLabel}</p>
                 <p style={{
@@ -116,7 +117,7 @@ function CEOMessage({ t }) {
                   fontWeight: 600, color: C.text, letterSpacing: "0.02em",
                 }}>{t.about.message.ceoName}</p>
                 <p style={{
-                  fontFamily: F.label, fontSize: 11, letterSpacing: 2,
+                  fontFamily: F.label, fontSize: 12, letterSpacing: 2,
                   color: C.textMuted, marginTop: 4,
                 }}>{t.about.message.ceoNameEn}</p>
               </div>
@@ -139,7 +140,7 @@ function PhilosophySection({ t }) {
         <Reveal>
           <p style={{
             fontFamily: F.label, fontSize: fontSize.label,
-            letterSpacing: 4, color: C.accent, textTransform: "uppercase",
+            letterSpacing: 4, color: C.accentLight, textTransform: "uppercase",
             fontWeight: 500, marginBottom: 20,
           }}>Philosophy</p>
         </Reveal>
@@ -163,8 +164,8 @@ function PhilosophySection({ t }) {
 
         <Reveal delay={0.25}>
           <p style={{
-            fontFamily: F.body, fontSize: "clamp(13px, 1.1vw, 15px)",
-            lineHeight: 2.4, color: "rgba(255,255,255,0.6)",
+            fontFamily: F.body, fontSize: fontSize.body,
+            lineHeight: 2.0, color: "rgba(242,236,228,0.8)",
             maxWidth: 560, margin: "0 auto",
             letterSpacing: "0.04em", whiteSpace: "pre-line",
           }}>
@@ -210,101 +211,18 @@ function CompanySection({ t }) {
   );
 }
 
-/* ── CTA — hive-inspired hover color shift ── */
-function AboutCTA({ t }) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <section
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        padding: "clamp(100px, 14vw, 180px) 0",
-        background: hovered ? C.accent : C.dark,
-        position: "relative", overflow: "hidden",
-        transition: "background 0.5s ease",
-        cursor: "pointer",
-      }}
-    >
-      <div className="container" style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        flexWrap: "wrap", gap: 40,
-      }}>
-        <div>
-          <Reveal>
-            <h2 style={{
-              fontFamily: F.heading, fontSize: "clamp(36px, 5vw, 64px)",
-              fontWeight: 700, color: C.white, lineHeight: 1.2, marginBottom: 20,
-            }}>
-              {t.contact.heading}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p style={{
-              fontFamily: F.body, fontSize: fontSize.body,
-              color: "rgba(255,255,255,0.6)", lineHeight: 2,
-              whiteSpace: "pre-line",
-            }}>
-              {t.contact.desc}
-            </p>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div style={{ display: "flex", gap: 20, marginTop: 32, flexWrap: "wrap" }}>
-              <a href="mailto:info@oblige.jp" style={{
-                fontFamily: F.label, fontSize: 11, fontWeight: 500,
-                letterSpacing: 3, textTransform: "uppercase",
-                color: C.white, borderBottom: "1px solid rgba(255,255,255,0.3)",
-                paddingBottom: 4, transition: `border-color ${timing.fast}`,
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = C.white; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)"; }}
-              >
-                info@oblige.jp
-              </a>
-              <a href="https://www.instagram.com/oblige.co.ltd/" target="_blank" rel="noopener noreferrer" style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                fontFamily: F.label, fontSize: 11, fontWeight: 500,
-                letterSpacing: 3, textTransform: "uppercase",
-                color: C.white, borderBottom: "1px solid rgba(255,255,255,0.3)",
-                paddingBottom: 4, transition: `border-color ${timing.fast}`,
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = C.white; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)"; }}
-              >
-                Instagram
-              </a>
-            </div>
-          </Reveal>
-        </div>
-
-        <Reveal delay={0.2}>
-          <div style={{
-            width: 80, height: 80,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            transform: hovered ? "translate(8px, -8px)" : "none",
-            transition: `transform 0.4s ${timing.easeOut}`,
-          }}>
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke={C.white} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="8" y1="40" x2="40" y2="8" />
-              <polyline points="20,8 40,8 40,28" />
-            </svg>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
 
 /* ═══════ ABOUT PAGE ═══════ */
 export default function AboutPage() {
   const { t } = useLang();
+  usePageMeta("私たちについて", "株式会社オブライジの代表挨拶・考え方・会社概要。銀座・北新地を中心に、クラブ・ラウンジ・バーの空間設計とブランディングを手がけています。");
   return (
     <div>
       <AboutHero t={t} />
       <CEOMessage t={t} />
       <PhilosophySection t={t} />
       <CompanySection t={t} />
-      <AboutCTA t={t} />
+      <ContactCTA />
     </div>
   );
 }

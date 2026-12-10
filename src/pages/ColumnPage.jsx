@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/LanguageContext";
+import { usePageMeta } from "../hooks/usePageMeta";
 import { articles } from "../data/articles";
 
 /* ═══════════════════════════════════════════════════════
@@ -74,6 +75,7 @@ function ArticleCard({ article, delay = 0 }) {
 /* ═══════ COLUMN PAGE ═══════ */
 export default function ColumnPage() {
   const { t } = useLang();
+  usePageMeta("コラム", "ナイトタイムエコノミー、店舗の内装設計・開業準備・集客について、obligeが実務の目線で解説するコラム一覧です。");
   const allLabel = t.column.allCategory;
   const categories = [allLabel, ...new Set(articles.map(a => a.category))];
   const [activeCategory, setActiveCategory] = useState(allLabel);

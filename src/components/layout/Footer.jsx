@@ -25,7 +25,7 @@ export default function Footer() {
                 style={{ width: 104, height: "auto" }}
               />
             </div>
-            <p style={{ fontFamily: F.body, fontSize: 11, lineHeight: 2, color: "rgba(255,255,255,0.4)", whiteSpace: "pre-line" }}>
+            <p style={{ fontFamily: F.body, fontSize: 13, lineHeight: 1.9, color: "rgba(242,236,228,0.72)", whiteSpace: "pre-line" }}>
               {t.footer.tagline}
             </p>
           </div>
@@ -33,17 +33,21 @@ export default function Footer() {
           {/* Business Links */}
           <div>
             <div style={{
-              fontFamily: F.label, fontSize: 10, letterSpacing: 3,
-              color: C.accent, marginBottom: 20, textTransform: "uppercase", fontWeight: 500,
+              fontFamily: F.label, fontSize: 12, letterSpacing: "0.14em",
+              color: C.accentLight, marginBottom: 20, textTransform: "uppercase", fontWeight: 600,
             }}>{t.footer.businessLabel}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {divisions.map(d => (
+              {divisions.map(d => !d.active ? (
+                <span key={d.id} style={{ fontFamily: F.body, fontSize: 13, color: "rgba(242,236,228,0.6)" }}>
+                  {t.divisions[d.id]?.nameJa || d.nameJa}
+                </span>
+              ) : (
                 <Link key={d.id} to={d.path} style={{
-                  fontFamily: F.body, fontSize: 12, color: "rgba(255,255,255,0.5)",
+                  fontFamily: F.body, fontSize: 13, color: "rgba(242,236,228,0.8)",
                   transition: `color ${timing.fast}`,
                 }}
                 onMouseEnter={e => { e.currentTarget.style.color = C.accent; }}
-                onMouseLeave={e => { e.currentTarget.style.color = "rgba(255,255,255,0.5)"; }}
+                onMouseLeave={e => { e.currentTarget.style.color = "rgba(242,236,228,0.8)"; }}
                 >
                   {t.divisions[d.id]?.nameJa || d.nameJa}
                 </Link>
@@ -54,17 +58,17 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <div style={{
-              fontFamily: F.label, fontSize: 10, letterSpacing: 3,
-              color: C.accent, marginBottom: 20, textTransform: "uppercase", fontWeight: 500,
+              fontFamily: F.label, fontSize: 12, letterSpacing: "0.14em",
+              color: C.accentLight, marginBottom: 20, textTransform: "uppercase", fontWeight: 600,
             }}>{t.footer.contactLabel}</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, fontFamily: F.body, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>
-              <span>info@oblige.jp</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, fontFamily: F.body, fontSize: 13, color: "rgba(242,236,228,0.8)" }}>
+              <span>info@oblige-design.com</span>
               <a href="https://www.instagram.com/oblige.co.ltd/" target="_blank" rel="noopener noreferrer" style={{
-                color: "rgba(255,255,255,0.5)", transition: `color ${timing.fast}`,
+                color: "rgba(242,236,228,0.8)", transition: `color ${timing.fast}`,
                 display: "flex", alignItems: "center", gap: 8,
               }}
               onMouseEnter={e => { e.currentTarget.style.color = C.accent; }}
-              onMouseLeave={e => { e.currentTarget.style.color = "rgba(255,255,255,0.5)"; }}
+              onMouseLeave={e => { e.currentTarget.style.color = "rgba(242,236,228,0.8)"; }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" />
@@ -83,20 +87,20 @@ export default function Footer() {
           display: "flex", justifyContent: "space-between", alignItems: "center",
           flexWrap: "wrap", gap: 16,
         }}>
-          <span style={{ fontFamily: F.label, fontSize: 10, letterSpacing: 2, color: "rgba(255,255,255,0.3)" }}>
+          <span style={{ fontFamily: F.label, fontSize: 11, letterSpacing: 2, color: "rgba(242,236,228,0.8)" }}>
             {t.footer.copyright}
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
             <Link to="/privacy" style={{
-              fontFamily: F.body, fontSize: 10, color: "rgba(255,255,255,0.3)",
+              fontFamily: F.body, fontSize: 13, color: "rgba(242,236,228,0.72)", whiteSpace: "nowrap",
               transition: `color ${timing.fast}`,
             }}
             onMouseEnter={e => { e.currentTarget.style.color = C.accent; }}
-            onMouseLeave={e => { e.currentTarget.style.color = "rgba(255,255,255,0.3)"; }}
+            onMouseLeave={e => { e.currentTarget.style.color = "rgba(242,236,228,0.72)"; }}
             >
               Privacy Policy
             </Link>
-            <span style={{ fontFamily: F.body, fontSize: 10, color: "rgba(255,255,255,0.3)" }}>
+            <span style={{ fontFamily: F.body, fontSize: 13, color: "rgba(242,236,228,0.72)" }}>
               {t.footer.address}
             </span>
           </div>

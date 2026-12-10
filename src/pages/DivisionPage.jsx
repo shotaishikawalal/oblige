@@ -1,9 +1,14 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useParams } from "react-router-dom";
 import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
+import { INTERIOR_WORKS } from "../data/interiorWorks";
 import { divisions } from "../data/divisions";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/LanguageContext";
+import { useReveal } from "../hooks/useReveal";
+import { DIVISION_MARKS } from "../components/ui/divisionMarks";
+import { usePageMeta } from "../hooks/usePageMeta";
+import ContactCTA from "../components/ui/ContactCTA";
 
 /* ═══════════════════════════════════════════════════════
    oblige! — Division Page (White-first + Photo-driven)
@@ -11,22 +16,20 @@ import { useLang } from "../i18n/LanguageContext";
 
 /* Hero photos per division (251206=ラウンジ, yamaneya=バー) */
 const heroPhotos = {
-  construction:      "/251206-029.jpg",
   "real-estate":     "/251206-051.jpg",
   "interior-design": "/251206-003.jpg",
   "food-beverage":   "/yamaneya_1642.jpg",
   marketing:         "/yamaneya_1229.JPG",
-  branding:          "/251206-098.jpg",
+  branding:          "/251206-017.jpg",
 };
 
 /* Overview section side photos (different from hero) */
 const overviewPhotos = {
-  construction:      "/251206-017.jpg",
   "real-estate":     "/251206-029.jpg",
   "interior-design": "/251206-102.jpg",
   "food-beverage":   "/yamaneya_1229.JPG",
   marketing:         "/yamaneya_1151.JPG",
-  branding:          "/251206-003.jpg",
+  branding:          "/251206-098.jpg",
 };
 
 /* ── SECTION LABEL — unified style ── */
@@ -55,6 +58,7 @@ export default function DivisionPage() {
   const { t } = useLang();
   const { id } = useParams();
   const div = divisions.find(d => d.path === `/${id}`);
+  usePageMeta(div ? `${div.nameJa}（${div.nameEn}）` : "ページが見つかりません", div?.description);
 
   if (!div) return (
     <div style={{
@@ -68,81 +72,17 @@ export default function DivisionPage() {
   );
 
   const tDiv = t.divisions[div.id] || {};
-  const relatedDivs = (div.related || [])
-    .map(rid => divisions.find(d => d.id === rid))
-    .filter(Boolean);
 
   return (
     <div style={{ background: C.bg }}>
 
-      {/* ═══════ HERO (Dark with photo) ═══════ */}
-      <section className="division-hero" style={{
-        height: "70vh", minHeight: 480,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        position: "relative", overflow: "hidden",
-      }}>
-        {/* Background photo */}
-        <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: `url(${heroPhotos[div.id] || "/251206-003.jpg"})`,
-          backgroundSize: "cover", backgroundPosition: "center",
-          filter: "brightness(1.02) saturate(0.92)",
-        }} />
-        <div style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(90deg, rgba(242,236,228,0.9) 0%, rgba(242,236,228,0.7) 45%, rgba(242,236,228,0.32) 100%), linear-gradient(180deg, rgba(242,236,228,0.08) 0%, rgba(242,236,228,0.26) 100%)",
-          zIndex: 1,
-          pointerEvents: "none",
-        }} />
+      {/* ═══════ HERO〜OVERVIEW（2026-12-08 組み直し）═══════
+          写真を画面いっぱいに敷き、英語の事業名を大きく（ジャンプ率を上げて迫力を出す）。
+          下の端は曲線で地の色へつなぐ。動きは「読み込みで一度」と「スクロールに合わせる」だけ。 */}
+      <DivisionHero key={div.id} div={div} tDiv={tDiv} t={t} />
 
-        {/* Top red accent line */}
-        <div style={{
-          position: "absolute", top: 0, left: 0, right: 0,
-          height: 3, background: C.accent, zIndex: 2,
-        }} />
-
-        {/* Large watermark number */}
-        <span style={{
-          position: "absolute", zIndex: 1,
-          fontFamily: F.display, fontSize: "clamp(100px, 20vw, 240px)",
-          fontWeight: 700, color: "rgba(17,17,17,0.055)", lineHeight: 1,
-          userSelect: "none",
-        }}>
-          {div.number}
-        </span>
-
-        {/* Content */}
-        <div style={{ position: "relative", zIndex: 2, textAlign: "center", textShadow: "0 12px 34px rgba(242,236,228,0.42)" }}>
-          {/* Capsule — Japanese name */}
-          <span style={{
-            display: "inline-block", fontFamily: F.body, fontSize: 12,
-            color: C.textMuted,
-            background: "rgba(255,255,255,0.52)", backdropFilter: "blur(6px)",
-            padding: "6px 20px", borderRadius: 20, marginBottom: 20,
-          }}>{tDiv.nameJa || div.nameJa}</span>
-
-          {/* English main title */}
-          <h1 style={{
-            fontFamily: F.heading, fontSize: "clamp(36px, 6vw, 72px)",
-            fontWeight: 700, color: C.text, marginBottom: 16,
-            letterSpacing: "0.04em", textTransform: "uppercase",
-          }}>
-            {div.nameEn}
-          </h1>
-          <div style={{ width: 32, height: 2, background: C.accent, margin: "0 auto 20px" }} />
-          <p style={{
-            fontFamily: F.body, fontSize: fontSize.body,
-            color: C.textMuted, lineHeight: 1.8,
-          }}>
-            {tDiv.tagline || div.tagline}
-          </p>
-        </div>
-
-      </section>
-
-      {/* ═══════ ANCHOR NAV — hive-inspired ↓ section jump ═══════ */}
-      <nav className="division-anchor-nav" style={{
+      {/* スマホだけ：セクションへ飛ぶ札（PCはヒーローの右下に置く） */}
+      <nav className="division-anchor-nav dv-mobile-only" style={{
         padding: "28px 0",
         borderBottom: `1px solid ${C.border}`,
       }}>
@@ -150,30 +90,18 @@ export default function DivisionPage() {
           display: "flex", alignItems: "center", gap: "clamp(24px, 4vw, 48px)",
           flexWrap: "wrap",
         }}>
-          {[
-            { label: t.division.anchorNav.overview, anchor: "sec-overview" },
-            { label: t.division.anchorNav.strengths, anchor: "sec-strengths" },
-            { label: t.division.anchorNav.flow, anchor: "sec-flow" },
-            { label: t.division.anchorNav.faq, anchor: "sec-faq" },
-          ].map((item) => (
+          {anchorItems(t).map((item) => (
             <button
               key={item.anchor}
               className="anchor-arrow"
-              onClick={() => {
-                const el = document.getElementById(item.anchor);
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
+              onClick={() => jumpTo(item.anchor)}
               style={{
                 display: "flex", alignItems: "center", gap: 10,
                 fontFamily: F.heading, fontSize: "clamp(13px, 1.1vw, 15px)",
                 fontWeight: 500, color: C.text, letterSpacing: "0.02em",
                 cursor: "pointer", padding: 0,
-                transition: `color ${timing.fast}`,
               }}
-              onMouseEnter={e => { e.currentTarget.style.color = C.accent; }}
-              onMouseLeave={e => { e.currentTarget.style.color = C.text; }}
             >
-              {/* Down arrow circle */}
               <span className="arrow-circle" style={{
                 width: 28, height: 28, borderRadius: "50%",
                 background: C.accent,
@@ -191,39 +119,7 @@ export default function DivisionPage() {
         </div>
       </nav>
 
-      {/* ═══════ OVERVIEW (white) ═══════ */}
-      <section id="sec-overview" style={{ padding: spacing.sectionPadding + " 0", background: C.bg }}>
-        <div className="container">
-          <div className="grid-2col" style={{
-            display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64,
-            alignItems: "center",
-          }}>
-            <div>
-              <SectionHead en={t.division.sections.overview.en} ja={t.division.sections.overview.ja} />
-              <Reveal delay={0.1}>
-                <p style={{
-                  fontFamily: F.body, fontSize: fontSize.body,
-                  lineHeight: 2.4, color: C.textMuted,
-                }}>
-                  {tDiv.description || div.description}
-                </p>
-              </Reveal>
-            </div>
-            <Reveal delay={0.2}>
-              <div style={{
-                height: 360, overflow: "hidden",
-                border: `1px solid ${C.border}`,
-              }}>
-                <img
-                  src={overviewPhotos[div.id] || "/251206-003.jpg"}
-                  alt={tDiv.nameJa || div.nameJa}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      <DivisionOverview key={`ov-${div.id}`} div={div} tDiv={tDiv} t={t} />
 
       {/* ═══════ TAIHO SEIKA — Food & Beverage exclusive launch showcase ═══════ */}
       {div.id === "food-beverage" && <TaihoSeikaShowcase />}
@@ -231,49 +127,32 @@ export default function DivisionPage() {
       {/* ═══════ INTERIOR — Featured projects (Club Shuki / Collectons Bar) ═══════ */}
       {div.id === "interior-design" && <InteriorWorksShowcase />}
 
-      {/* ═══════ STRENGTHS (light surface) ═══════ */}
+      {/* ═══════ STRENGTHS（2026-12-08 見やすく）═══════
+          ・強みは順番ではないので番号を外し、「流れ」と見分けがつくようにした
+          ・説明文は13pxの薄いグレー → 15pxの濃い色に。見出しは20px
+          ・押せないものに浮き上がる動きは付けない（押せるように見えるため） */}
       <section id="sec-strengths" style={{ padding: spacing.sectionPadding + " 0", background: C.bgAlt }}>
         <div className="container">
           <SectionHead en={t.division.sections.strengths.en} ja={t.division.sections.strengths.ja} />
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: 20,
+          <div className="strength-list" style={{
+            display: "grid", gridTemplateColumns: "repeat(2, 1fr)",
+            columnGap: "clamp(32px, 5vw, 80px)", rowGap: "clamp(32px, 4vw, 48px)",
           }}>
             {(tDiv.strengths || div.strengths).map((s, i) => (
               <Reveal key={i} delay={i * 0.06}>
-                <div style={{
-                  padding: "36px 28px",
-                  background: C.white,
-                  border: `1px solid ${C.border}`,
-                  transition: `all ${timing.fast}`,
-                  height: "100%",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = C.borderActive;
-                  e.currentTarget.style.transform = "translateY(-3px)";
-                  e.currentTarget.style.boxShadow = "0 8px 32px rgba(0,0,0,0.06)";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = C.border;
-                  e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.boxShadow = "none";
-                }}>
-                  <div style={{
-                    fontFamily: F.display, fontSize: 28, fontWeight: 700,
-                    color: C.accent, lineHeight: 1, marginBottom: 16,
-                  }}>
-                    {String(i + 1).padStart(2, "0")}
-                  </div>
+                <div style={{ borderTop: `2px solid ${C.text}`, paddingTop: 20, height: "100%" }}>
                   <h3 style={{
-                    fontFamily: F.heading, fontSize: 16, fontWeight: 600,
-                    color: C.text, marginBottom: 12,
+                    fontFamily: F.heading, fontSize: "clamp(18px, 1.6vw, 22px)", fontWeight: 700,
+                    color: C.text, lineHeight: 1.5, letterSpacing: "0.02em",
+                    display: "flex", alignItems: "baseline", gap: 12,
                   }}>
+                    <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: C.accent,
+                      flexShrink: 0, transform: "translateY(-3px)" }} />
                     {s.title}
                   </h3>
                   <p style={{
-                    fontFamily: F.body, fontSize: 13, lineHeight: 2,
-                    color: C.textMuted,
+                    fontFamily: F.body, fontSize: 15, lineHeight: 1.9, marginTop: 10,
+                    color: "#4A453E", paddingLeft: 20,
                   }}>
                     {s.desc}
                   </p>
@@ -284,45 +163,29 @@ export default function DivisionPage() {
         </div>
       </section>
 
-      {/* ═══════ FLOW — hive-inspired numbered steps ═══════ */}
+      {/* ═══════ FLOW（2026-12-08 見やすく）═══════
+          ・番号を丸に入れて線でつなぎ、順番が目で追えるようにした（スマホは縦に並ぶ）
+          ・説明文は11〜13px → 15px */}
       <section id="sec-flow" style={{ padding: spacing.sectionPadding + " 0", background: C.bg }}>
         <div className="container">
           <SectionHead en={t.division.sections.flow.en} ja={t.division.sections.flow.ja} />
-          <div className="flow-grid" style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${Math.min((tDiv.process || div.process).length, 5)}, 1fr)`,
-            gap: 0,
-          }}>
+          <div className="flow-steps" role="list" style={{ "--n": (tDiv.process || div.process).length }}>
             {(tDiv.process || div.process).map((p, i) => (
               <Reveal key={i} delay={0.06 + i * 0.06}>
-                <div style={{
-                  padding: "0 clamp(16px, 2vw, 32px)",
-                  borderLeft: i === 0 ? "none" : `1px solid ${C.border}`,
-                  height: "100%",
-                }}>
-                  {/* Large number */}
-                  <div style={{
-                    fontFamily: F.display, fontSize: "clamp(48px, 5vw, 72px)",
-                    fontWeight: 700, color: C.accent, lineHeight: 1,
-                    marginBottom: 20,
-                  }}>
-                    {p.step}
-                  </div>
-
-                  {/* Title */}
+                <div className="flow-step" role="listitem">
+                  <span className="flow-num" aria-hidden="true">{p.step}</span>
+                  <p style={{
+                    fontFamily: F.label, fontSize: 12, fontWeight: 700, letterSpacing: "0.18em",
+                    color: C.accentText, textTransform: "uppercase",
+                  }}>Step {p.step}</p>
                   <h3 style={{
-                    fontFamily: F.heading, fontSize: "clamp(14px, 1.2vw, 17px)",
-                    fontWeight: 600, color: C.text, lineHeight: 1.4,
-                    marginBottom: 12, letterSpacing: "0.02em",
+                    fontFamily: F.heading, fontSize: "clamp(17px, 1.4vw, 19px)", fontWeight: 700,
+                    color: C.text, lineHeight: 1.5, marginTop: 6, letterSpacing: "0.02em",
                   }}>
                     {p.title}
                   </h3>
-
-                  {/* Description */}
                   <p style={{
-                    fontFamily: F.body, fontSize: "clamp(11px, 0.9vw, 13px)",
-                    lineHeight: 2, color: C.textMuted,
-                    letterSpacing: "0.02em",
+                    fontFamily: F.body, fontSize: 15, lineHeight: 1.9, marginTop: 8, color: "#4A453E",
                   }}>
                     {p.desc}
                   </p>
@@ -345,181 +208,202 @@ export default function DivisionPage() {
         </div>
       </section>
 
-      {/* ═══════ RELATED (white) ═══════ */}
-      {relatedDivs.length > 0 && (
-        <section style={{ padding: spacing.sectionPadding + " 0", background: C.bg }}>
-          <div className="container">
-            <SectionHead en={t.division.sections.related.en} ja={t.division.sections.related.ja} />
-            <div className="related-grid" style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${Math.min(relatedDivs.length, 3)}, 1fr)`,
-              gap: 20,
-            }}>
-              {relatedDivs.map((rd, i) => (
-                <Reveal key={rd.id} delay={i * 0.06}>
-                  <Link to={rd.path} style={{ display: "block", textDecoration: "none" }}>
-                    <div style={{
-                      overflow: "hidden",
-                      background: C.white, border: `1px solid ${C.border}`,
-                      transition: `all ${timing.fast}`,
-                    }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.borderColor = C.borderActive;
-                      e.currentTarget.style.transform = "translateY(-3px)";
-                      e.currentTarget.style.boxShadow = "0 12px 40px rgba(0,0,0,0.08)";
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.borderColor = C.border;
-                      e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow = "none";
-                    }}>
-                      {/* Photo */}
-                      <div style={{ height: 180, overflow: "hidden" }}>
-                        <img
-                          src={heroPhotos[rd.id] || "/251206-003.jpg"}
-                          alt={t.divisions[rd.id]?.nameJa || rd.nameJa}
-                          style={{
-                            width: "100%", height: "100%", objectFit: "cover",
-                            transition: `transform 0.6s ${timing.easeOut}`,
-                          }}
-                          onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.05)"; }}
-                          onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; }}
-                        />
-                      </div>
-
-                      <div style={{ padding: "20px 24px 24px" }}>
-                        <p style={{
-                          fontFamily: F.label, fontSize: fontSize.data,
-                          letterSpacing: 3, color: C.accent, textTransform: "uppercase",
-                          fontWeight: 500, marginBottom: 6,
-                        }}>{rd.nameEn}</p>
-                        <h3 style={{
-                          fontFamily: F.heading, fontSize: 18, fontWeight: 600,
-                          color: C.text, marginBottom: 4,
-                        }}>{t.divisions[rd.id]?.nameJa || rd.nameJa}</h3>
-                        <p style={{
-                          fontFamily: F.body, fontSize: 12, color: C.textMuted,
-                          lineHeight: 1.8,
-                        }}>{t.divisions[rd.id]?.tagline || rd.tagline}</p>
-                        <div style={{
-                          marginTop: 12,
-                          fontFamily: F.label, fontSize: fontSize.data,
-                          letterSpacing: 2, color: C.accent, textTransform: "uppercase",
-                          fontWeight: 500, display: "flex", alignItems: "center", gap: 6,
-                        }}>
-                          <span>View</span>
-                          <span style={{ fontSize: 12 }}>→</span>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* 関連事業セクションは 12/08 打合せで外した */}
 
       {/* ═══════ CTA — hive-inspired color-shift ═══════ */}
-      <DivisionCTA t={t} />
+      <ContactCTA desc={t.division.cta.desc} />
     </div>
   );
 }
 
 /* ── CTA — hive-inspired hover color shift ── */
-function DivisionCTA({ t }) {
-  const [hovered, setHovered] = useState(false);
-  const ctaText = hovered ? C.white : C.text;
-  const ctaBody = hovered ? "rgba(255,255,255,0.72)" : C.textMuted;
-  const ctaBorder = hovered ? "rgba(255,255,255,0.38)" : "rgba(17,17,17,0.28)";
+/* ═══════ HERO〜OVERVIEW の部品（2026-12-08）═══════ */
+const anchorItems = (t) => [
+  { label: t.division.anchorNav.overview, anchor: "sec-overview" },
+  { label: t.division.anchorNav.strengths, anchor: "sec-strengths" },
+  { label: t.division.anchorNav.flow, anchor: "sec-flow" },
+  { label: t.division.anchorNav.faq, anchor: "sec-faq" },
+];
+const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/* 概要文の1文目を大きな見出しに、残りを本文に分ける（日・英・中） */
+function splitLead(text = "") {
+  const m = text.match(/^(.+?[。．.!?！？])\s*([\s\S]*)$/);
+  if (!m) return [text, ""];
+  let lead = m[1];
+  if (lead.length > 12) lead = lead.replace(/([、，])/, "$1\n");
+  return [lead, m[2]];
+}
+
+function DivisionHero({ div, tDiv, t }) {
+  const ref = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  /* スクロールの進み具合 --p（0〜1）と、窓の開き --o（0〜1）／残り --r を CSS に渡す。
+     画面に貼りついたまま、アーチの窓が画面いっぱいまで開く */
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 40);
+    const el = ref.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!el || reduce) return () => clearTimeout(id);
+    let raf = 0;
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const span = Math.max(1, r.height - window.innerHeight);
+        const p = Math.min(1, Math.max(0, -r.top / span));
+        const o = ease(Math.min(1, p / 0.75));
+        el.style.setProperty("--p", p.toFixed(4));
+        el.style.setProperty("--o", o.toFixed(4));
+        el.style.setProperty("--r", (1 - o).toFixed(4));
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      clearTimeout(id); cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const words = div.nameEn.split(" ");
+  const ring = `OBLIGE · ${div.nameEn.toUpperCase()} · GINZA & KITASHINCHI · `;
 
   return (
-    <section
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        padding: "clamp(100px, 14vw, 180px) 0",
-        background: hovered ? C.accent : C.bgAlt,
-        position: "relative", overflow: "hidden",
-        borderTop: `1px solid ${C.border}`,
-        borderBottom: `1px solid ${C.border}`,
-        transition: "background 0.5s ease, border-color 0.5s ease",
-        cursor: "pointer",
-      }}
-    >
-      <div className="container" style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        flexWrap: "wrap", gap: 40,
-      }}>
-        <div>
-          <Reveal>
-            <h2 style={{
-              fontFamily: F.heading, fontSize: "clamp(36px, 5vw, 64px)",
-              fontWeight: 700, color: ctaText, lineHeight: 1.2, marginBottom: 20,
-              transition: "color 0.5s ease",
-            }}>
-              {t.contact.heading}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p style={{
-              fontFamily: F.body, fontSize: fontSize.body,
-              color: ctaBody, lineHeight: 2,
-              transition: "color 0.5s ease",
-            }}>
-              {t.division.cta.desc}
-            </p>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div style={{ display: "flex", gap: 20, marginTop: 32, flexWrap: "wrap" }}>
-              <a href="mailto:info@oblige.jp" style={{
-                fontFamily: F.label, fontSize: 11, fontWeight: 500,
-                letterSpacing: 3, textTransform: "uppercase",
-                color: ctaText, borderBottom: `1px solid ${ctaBorder}`,
-                paddingBottom: 4, transition: `border-color ${timing.fast}`,
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = hovered ? C.white : C.accent; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = ctaBorder; }}
-              >
-                info@oblige.jp
-              </a>
-              <a href="https://www.instagram.com/oblige.co.ltd/" target="_blank" rel="noopener noreferrer" style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                fontFamily: F.label, fontSize: 11, fontWeight: 500,
-                letterSpacing: 3, textTransform: "uppercase",
-                color: ctaText, borderBottom: `1px solid ${ctaBorder}`,
-                paddingBottom: 4, transition: `border-color ${timing.fast}`,
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = hovered ? C.white : C.accent; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = ctaBorder; }}
-              >
-                Instagram
-              </a>
-            </div>
-          </Reveal>
+    <section ref={ref} className={`dv-hero${ready ? " is-ready" : ""}`}>
+      <div className="dv-stage">
+        {/* 写真：はじめはアーチ形の窓。スクロールで画面いっぱいに開き、寄りから引きへ */}
+        <div className="dv-hero__photo" aria-hidden="true">
+          <div className="dv-hero__zoom">
+            <img src={heroPhotos[div.id] || "/251206-003.jpg"} alt="" />
+          </div>
+          <div className="dv-hero__shade" />
         </div>
 
-        <Reveal delay={0.2}>
-          <div style={{
-            width: 80, height: 80,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            transform: hovered ? "translate(8px, -8px)" : "none",
-            transition: `transform 0.4s ${timing.easeOut}`,
-          }}>
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke={hovered ? C.white : C.accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transition: "stroke 0.5s ease" }}>
-              <line x1="8" y1="40" x2="40" y2="8" />
-              <polyline points="20,8 40,8 40,28" />
-            </svg>
+        {/* 右：事業マークを、回る英字の輪で囲む（スクロールに合わせて回る） */}
+        <div className="dv-badge" aria-hidden="true">
+          <svg className="dv-badge__ring" viewBox="0 0 200 200">
+            <defs>
+              <path id={`dv-ring-${div.id}`} d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" />
+            </defs>
+            <text fill="rgba(255,255,255,0.88)" fontSize="13.2" fontWeight="600" letterSpacing="3.1"
+                  style={{ fontFamily: "var(--f-label)" }}>
+              <textPath href={`#dv-ring-${div.id}`} textLength="510">{ring}</textPath>
+            </text>
+          </svg>
+          <div className="dv-badge__core">
+            <svg viewBox="0 0 24 24" fill="#fff" width="46%" height="46%"
+                 dangerouslySetInnerHTML={{ __html: DIVISION_MARKS[div.id] || "" }} />
           </div>
-        </Reveal>
+        </div>
+
+        <div className="container dv-hero__inner">
+          <p className="dv-hero__meta">
+            <b>{div.number}</b><i />{tDiv.nameJa || div.nameJa}
+          </p>
+          <h1 className="dv-hero__title">
+            {words.map((w, i) => (
+              <span key={w} className="dv-line">
+                <span style={{ transitionDelay: `${0.1 + i * 0.12}s` }}>
+                  {w}{i === words.length - 1 && <em className="dv-dot">.</em>}
+                </span>
+              </span>
+            ))}
+          </h1>
+          <p className="dv-hero__tag">{tDiv.tagline || div.tagline}</p>
+        </div>
+
+        {/* PC：右下にセクションへ飛ぶ札 */}
+        <nav className="dv-hero__nav" aria-label="このページの目次">
+          {anchorItems(t).map((item) => (
+            <button key={item.anchor} onClick={() => jumpTo(item.anchor)}>{item.label}</button>
+          ))}
+        </nav>
+
+        <p className="dv-hero__scroll" aria-hidden="true">Scroll<i /></p>
+
+        <svg className="dv-hero__curve" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q720,96 1440,0 L1440,80 L0,80 Z" fill={C.bg} />
+        </svg>
       </div>
     </section>
   );
 }
 
+/* 概要の大見出し：読む速さに合わせて、薄い字が1字ずつ濃くなる */
+function FillText({ text }) {
+  const ref = useRef(null);
+  const chars = Array.from(text);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const id = setTimeout(() => setN(chars.length), 0);
+      return () => clearTimeout(id);
+    }
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const prog = Math.min(1, Math.max(0, (vh * 0.88 - r.top) / (vh * 0.42)));
+        setN(Math.round(prog * chars.length));
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); };
+  }, [chars.length]);
+  return (
+    <h2 ref={ref} className="dv-ov__lead" aria-label={text}>
+      {chars.map((c, i) =>
+        c === "\n" ? <br key={i} /> :
+        <span key={i} aria-hidden="true" className={i < n ? "is-on" : undefined}>{c}</span>
+      )}
+    </h2>
+  );
+}
+
+function DivisionOverview({ div, tDiv, t }) {
+  const [lead, body] = splitLead(tDiv.description || div.description);
+  const [ref, vis] = useReveal(0.2);
+  return (
+    <section id="sec-overview" className="dv-ov">
+      <div className="container dv-ov__grid">
+        <div>
+          <Reveal>
+            <p className="dv-ov__label">
+              <b>{t.division.sections.overview.en}</b>— {t.division.sections.overview.ja}
+            </p>
+          </Reveal>
+          <FillText text={lead} />
+          {body && (
+            <Reveal delay={0.16}>
+              <p className="dv-ov__body">{body}</p>
+            </Reveal>
+          )}
+        </div>
+        {/* 見え始めの判定は外側の枠で取る（写真そのものは切り抜いて隠しているため） */}
+        <div ref={ref}>
+          <figure className={`dv-ov__photo${vis ? " is-in" : ""}`}>
+            <img src={overviewPhotos[div.id] || "/251206-003.jpg"} alt={tDiv.nameJa || div.nameJa} loading="lazy" />
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
 /* ── TAIHO SEIKA — Cinematic editorial showcase ── */
 function TaihoSeikaShowcase() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [hovered, setHovered] = useState(false);
   const p = t.partnership;
   const work = {
@@ -563,9 +447,9 @@ function TaihoSeikaShowcase() {
         {/* Section eyebrow header */}
         <Reveal>
           <p style={{
-            fontFamily: F.label, fontSize: 11, fontWeight: 500,
+            fontFamily: F.label, fontSize: 12, fontWeight: 500,
             letterSpacing: 4, textTransform: "uppercase",
-            color: C.accent, marginBottom: 14,
+            color: C.accentText, marginBottom: 14,
           }}>
             {p.eyebrow}
           </p>
@@ -579,9 +463,9 @@ function TaihoSeikaShowcase() {
           }}>
             <span style={{
               display: "inline-flex", alignItems: "center", gap: 8,
-              fontFamily: F.label, fontSize: 11, fontWeight: 500,
+              fontFamily: F.label, fontSize: 12, fontWeight: 500,
               letterSpacing: 3, textTransform: "uppercase",
-              color: C.accent,
+              color: C.accentText,
               padding: "6px 14px",
               border: `1px solid ${C.accent}`,
               borderRadius: 20,
@@ -594,7 +478,7 @@ function TaihoSeikaShowcase() {
               {p.comingBadge}
             </span>
             <span style={{
-              fontFamily: F.label, fontSize: 11, fontWeight: 500,
+              fontFamily: F.label, fontSize: 12, fontWeight: 500,
               letterSpacing: 3, textTransform: "uppercase",
               color: C.textMuted,
             }}>
@@ -605,7 +489,7 @@ function TaihoSeikaShowcase() {
               minWidth: 40,
             }} />
             <span style={{
-              fontFamily: F.mono, fontSize: 11, fontWeight: 500,
+              fontFamily: F.mono, fontSize: 12, fontWeight: 500,
               letterSpacing: "0.2em", color: C.textDim,
             }}>
               {work.release} · {work.scope}
@@ -669,7 +553,7 @@ function TaihoSeikaShowcase() {
               position: "absolute", top: 0, left: 0,
               padding: "20px 24px",
               display: "flex", alignItems: "center", gap: 10,
-              fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+              fontFamily: F.mono, fontSize: 12, fontWeight: 500,
               letterSpacing: "0.2em", textTransform: "uppercase",
               color: C.text,
             }}>
@@ -687,7 +571,7 @@ function TaihoSeikaShowcase() {
               padding: "14px 20px",
               background: hovered ? C.accent : "rgba(255,255,255,0.95)",
               color: hovered ? C.white : C.text,
-              fontFamily: F.label, fontSize: 11, fontWeight: 600,
+              fontFamily: F.label, fontSize: 12, fontWeight: 600,
               letterSpacing: 3, textTransform: "uppercase",
               transition: `all ${timing.fast}`,
               transform: hovered ? "translate(-4px, -4px)" : "none",
@@ -721,9 +605,9 @@ function TaihoSeikaShowcase() {
                   borderBottom: `1px solid ${C.border}`,
                 }}>
                   <p style={{
-                    fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                    fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                     letterSpacing: "0.24em", textTransform: "uppercase",
-                    color: C.accent, marginBottom: 6,
+                    color: C.accentText, marginBottom: 6,
                   }}>
                     / {k}
                   </p>
@@ -747,13 +631,13 @@ function TaihoSeikaShowcase() {
                 fontWeight: 500, color: C.text, lineHeight: 1.7,
                 letterSpacing: "0.02em", marginBottom: 32,
               }}>
-                「{work.tagline}」
+                {lang === "en" ? `“${work.tagline}”` : `「${work.tagline}」`}
               </p>
             </Reveal>
             <Reveal delay={0.2}>
               <p style={{
-                fontFamily: F.body, fontSize: 14,
-                color: C.textMuted, lineHeight: 2.2,
+                fontFamily: F.body, fontSize: fontSize.body,
+                color: C.textBody, lineHeight: 1.9, maxWidth: "38em",
               }}>
                 {work.description}
               </p>
@@ -769,15 +653,15 @@ function TaihoSeikaShowcase() {
               marginBottom: 20,
             }}>
               <span style={{
-                fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                 letterSpacing: "0.24em", textTransform: "uppercase",
-                color: C.accent,
+                color: C.accentText,
               }}>
                 {p.brandIdentity}
               </span>
               <span style={{ flex: 1, height: 1, background: C.border }} />
               <span style={{
-                fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                 letterSpacing: "0.2em", color: C.textDim,
               }}>
                 {p.logoNote}
@@ -828,46 +712,9 @@ function PlatformIcon({ type, size = 16, color = "currentColor" }) {
 }
 
 /* ── INTERIOR WORKS — Cinematic editorial showcase ── */
-const INTERIOR_WORKS = [
-  {
-    id: "club-shuki",
-    category: "Lounge / Club",
-    nameJa: "北新地 クラブ朱妃",
-    nameEn: "CLUB SHUKI",
-    location: "Osaka, Kitashinchi",
-    locationJa: "大阪・北新地 堂島ビル 1F",
-    year: "2025",
-    scope: "Design + Build",
-    tagline: "洗練とラグジュアリーが交差する、ピアノが響く高級クラブ空間。",
-    description:
-      "北新地の中心に構える高級クラブ「朱妃」。シャンパン・ワイン・ウイスキー・焼酎が並ぶメインカウンターと、生ピアノの音色が溶け合う空間を、照明計画・素材選定・動線設計まで一貫してプロデュース。夜の余韻を最大化する、静謐で上質な内装を実現しました。",
-    image: "/251206-003.jpg",
-    subImages: ["/251206-017.jpg", "/251206-051.jpg", "/251206-102.jpg", "/251206-029.jpg", "/251206-074.jpg", "/251206-098.jpg"],
-    link: "https://club-shuki.jp/",
-    linkLabel: "club-shuki.jp",
-    linkType: "web",
-  },
-  {
-    id: "collectons-bar",
-    category: "Bar",
-    nameJa: "コレクトンズ バー",
-    nameEn: "COLLECTONS BAR",
-    location: "Osaka, Minamihonmachi",
-    locationJa: "大阪市中央区南本町 3-1-3 カネセオ第3ビル B1",
-    year: "2024",
-    scope: "Design + Build",
-    tagline: "こだわりの一杯と、静かに愉しむ大人の時間。",
-    description:
-      "カウンターに身を預け、静かに会話を愉しむための空間設計。素材感のある壁面と間接照明で、夜の密度を丁寧に整えました。バックバーのディスプレイ、座面の奥行き、カウンターの高さまで、バーテンダーとゲスト双方の所作を考慮した設計を実施しています。",
-    image: "/yamaneya_1642.jpg",
-    subImages: ["/yamaneya_1229.JPG", "/yamaneya_1151.JPG", "/yamaneya_1960.JPG", "/yamaneya_1265.JPG", "/yamaneya_1908.JPG", "/yamaneya_1938.JPG"],
-    link: "https://www.instagram.com/collectons_bar/",
-    linkLabel: "@collectons_bar",
-    linkType: "instagram",
-  },
-];
 
 function InteriorWorksShowcase() {
+  const { t } = useLang();
   return (
     <section style={{
       padding: "clamp(80px, 12vw, 160px) 0 0",
@@ -888,9 +735,9 @@ function InteriorWorksShowcase() {
         <div>
           <Reveal>
             <p style={{
-              fontFamily: F.label, fontSize: 11, fontWeight: 500,
+              fontFamily: F.label, fontSize: 12, fontWeight: 500,
               letterSpacing: 4, textTransform: "uppercase",
-              color: C.accent, marginBottom: 14,
+              color: C.accentText, marginBottom: 14,
             }}>
               ● Selected Projects
             </p>
@@ -907,23 +754,23 @@ function InteriorWorksShowcase() {
           </Reveal>
           <Reveal delay={0.14}>
             <p style={{
-              fontFamily: F.body, fontSize: "clamp(13px, 1vw, 15px)",
+              fontFamily: F.body, fontSize: "clamp(15px, 1vw, 15px)",
               color: C.textMuted, letterSpacing: "0.06em",
               marginTop: 16,
             }}>
-              ナイトタイムシーンに特化した、選りすぐりの空間設計事例。
+              {t.works.lead}
             </p>
           </Reveal>
         </div>
 
         <Reveal delay={0.18}>
           <div style={{
-            fontFamily: F.mono, fontSize: 11, fontWeight: 500,
+            fontFamily: F.mono, fontSize: 12, fontWeight: 500,
             letterSpacing: "0.18em", textTransform: "uppercase",
             color: C.textDim, textAlign: "right",
             lineHeight: 1.8,
           }}>
-            <div>{String(INTERIOR_WORKS.length).padStart(2, "0")} Featured</div>
+            <div>{String(INTERIOR_WORKS.length).padStart(2, "0")} Works</div>
             <div style={{ color: C.textMuted }}>Scroll ↓</div>
           </div>
         </Reveal>
@@ -939,9 +786,13 @@ function InteriorWorksShowcase() {
   );
 }
 
-function InteriorWorkSpread({ work, index }) {
+function InteriorWorkSpread({ work: work0, index }) {
+  const { lang } = useLang();
+  const work = { ...work0, ...(work0[lang] || {}) };   // 英語・中国語の文で上書き
   const [hovered, setHovered] = useState(false);
+  const [zoom, setZoom] = useState(null);           // 拡大中の写真の番号（null＝閉じている）
   const num = String(index + 1).padStart(2, "0");
+  const allImages = [work.image, ...(work.subImages || [])];
 
   return (
     <article style={{
@@ -970,12 +821,12 @@ function InteriorWorkSpread({ work, index }) {
           }}>
             <span style={{
               fontFamily: F.display, fontSize: 14, fontWeight: 600,
-              letterSpacing: "0.12em", color: C.accent,
+              letterSpacing: "0.12em", color: C.accentText,
             }}>
               — {num}
             </span>
             <span style={{
-              fontFamily: F.label, fontSize: 11, fontWeight: 500,
+              fontFamily: F.label, fontSize: 12, fontWeight: 500,
               letterSpacing: 3, textTransform: "uppercase",
               color: C.textMuted,
             }}>
@@ -986,7 +837,7 @@ function InteriorWorkSpread({ work, index }) {
               minWidth: 40,
             }} />
             <span style={{
-              fontFamily: F.mono, fontSize: 11, fontWeight: 500,
+              fontFamily: F.mono, fontSize: 12, fontWeight: 500,
               letterSpacing: "0.2em", color: C.textDim,
             }}>
               {work.year} · {work.scope}
@@ -1016,12 +867,14 @@ function InteriorWorkSpread({ work, index }) {
           </p>
         </Reveal>
 
-        {/* Hero image — tall cinematic */}
+        {/* Hero image — tall cinematic（クリックで拡大。右下の札だけが外部リンク） */}
         <Reveal delay={0.12}>
-          <a
-            href={work.link}
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={`${work.nameJa}の写真を拡大`}
+            onClick={() => setZoom(0)}
+            onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setZoom(0); } }}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             style={{
@@ -1030,7 +883,7 @@ function InteriorWorkSpread({ work, index }) {
               aspectRatio: "16 / 10",
               overflow: "hidden",
               background: C.surface,
-              cursor: "pointer",
+              cursor: "zoom-in",
               marginBottom: "clamp(40px, 5vw, 72px)",
             }}
           >
@@ -1048,7 +901,7 @@ function InteriorWorkSpread({ work, index }) {
               position: "absolute", top: 0, left: 0,
               padding: "20px 24px",
               display: "flex", alignItems: "center", gap: 10,
-              fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+              fontFamily: F.mono, fontSize: 12, fontWeight: 500,
               letterSpacing: "0.2em", textTransform: "uppercase",
               color: C.white,
             }}>
@@ -1059,23 +912,29 @@ function InteriorWorkSpread({ work, index }) {
               }} />
               {work.location}
             </div>
-            {/* Hover hint */}
-            <div style={{
-              position: "absolute", bottom: 24, right: 24,
-              display: "inline-flex", alignItems: "center", gap: 10,
-              padding: "14px 20px",
-              background: hovered ? C.accent : "rgba(255,255,255,0.95)",
-              color: hovered ? C.white : C.text,
-              fontFamily: F.label, fontSize: 11, fontWeight: 600,
-              letterSpacing: 3, textTransform: "uppercase",
-              transition: `all ${timing.fast}`,
-              transform: hovered ? "translate(-4px, -4px)" : "none",
-            }}>
+            {/* 外部リンクの札 */}
+            <a
+              href={work.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={e => e.stopPropagation()}
+              style={{
+                position: "absolute", bottom: 24, right: 24,
+                display: "inline-flex", alignItems: "center", gap: 10,
+                padding: "14px 20px",
+                background: hovered ? C.accent : "rgba(255,255,255,0.95)",
+                color: hovered ? C.white : C.text,
+                fontFamily: F.label, fontSize: 12, fontWeight: 600,
+                letterSpacing: 3, textTransform: "uppercase",
+                transition: `all ${timing.fast}`,
+                transform: hovered ? "translate(-4px, -4px)" : "none",
+                cursor: "pointer", textDecoration: "none",
+              }}>
               <PlatformIcon type={work.linkType} size={14} />
               {work.linkLabel}
               <span style={{ fontSize: 14 }}>↗</span>
-            </div>
-          </a>
+            </a>
+          </div>
         </Reveal>
 
         {/* Data + narrative row */}
@@ -1099,9 +958,9 @@ function InteriorWorkSpread({ work, index }) {
                   borderBottom: `1px solid ${C.border}`,
                 }}>
                   <p style={{
-                    fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                    fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                     letterSpacing: "0.24em", textTransform: "uppercase",
-                    color: C.accent, marginBottom: 6,
+                    color: C.accentText, marginBottom: 6,
                   }}>
                     / {k}
                   </p>
@@ -1125,13 +984,13 @@ function InteriorWorkSpread({ work, index }) {
                 fontWeight: 500, color: C.text, lineHeight: 1.7,
                 letterSpacing: "0.02em", marginBottom: 32,
               }}>
-                「{work.tagline}」
+                {lang === "en" ? `“${work.tagline}”` : `「${work.tagline}」`}
               </p>
             </Reveal>
             <Reveal delay={0.2}>
               <p style={{
-                fontFamily: F.body, fontSize: 14,
-                color: C.textMuted, lineHeight: 2.2,
+                fontFamily: F.body, fontSize: fontSize.body,
+                color: C.textBody, lineHeight: 1.9, maxWidth: "38em",
               }}>
                 {work.description}
               </p>
@@ -1148,15 +1007,15 @@ function InteriorWorkSpread({ work, index }) {
                 marginBottom: 20,
               }}>
                 <span style={{
-                  fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                  fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                   letterSpacing: "0.24em", textTransform: "uppercase",
-                  color: C.accent,
+                  color: C.accentText,
                 }}>
                   / Gallery
                 </span>
                 <span style={{ flex: 1, height: 1, background: C.border }} />
                 <span style={{
-                  fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                  fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                   letterSpacing: "0.2em", color: C.textDim,
                 }}>
                   {String(work.subImages.length).padStart(2, "0")} IMAGES · SCROLL →
@@ -1172,7 +1031,8 @@ function InteriorWorkSpread({ work, index }) {
                 }}
               >
                 {work.subImages.map((src, i) => (
-                  <div key={i} style={{
+                  <button type="button" key={i} onClick={() => setZoom(i + 1)} aria-label={`${work.nameJa}の写真${i + 1}を拡大`} style={{
+                    display: "block", padding: 0, border: "none", cursor: "zoom-in",
                     flex: "0 0 clamp(260px, 32vw, 420px)",
                     aspectRatio: "3 / 4",
                     overflow: "hidden",
@@ -1193,21 +1053,68 @@ function InteriorWorkSpread({ work, index }) {
                     />
                     <span style={{
                       position: "absolute", bottom: 12, left: 12,
-                      fontFamily: F.mono, fontSize: 10, fontWeight: 500,
+                      fontFamily: F.mono, fontSize: 12, fontWeight: 500,
                       letterSpacing: "0.2em", color: C.white,
                       background: "rgba(26,23,20,0.55)", backdropFilter: "blur(6px)",
                       padding: "3px 8px",
                     }}>
                       {num}·{String(i + 1).padStart(2, "0")}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
           </Reveal>
         )}
       </div>
+      {zoom !== null && (
+        <Lightbox images={allImages} index={zoom} alt={work.nameJa} onIndex={setZoom} onClose={() => setZoom(null)} />
+      )}
     </article>
+  );
+}
+
+/* ── 写真の拡大表示（12/08打合せ：Worksの写真はクリックで拡大）
+   Esc・背景クリックで閉じる、← → で前後、スマホは左右の矢印ボタン ── */
+function Lightbox({ images, index, alt, onIndex, onClose }) {
+  const n = images.length;
+  const go = (d) => onIndex((index + d + n) % n);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onIndex((index + 1) % n);
+      if (e.key === "ArrowLeft") onIndex((index - 1 + n) % n);
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [index, n, onClose, onIndex]);
+  const btn = {
+    position: "absolute", width: 48, height: 48, borderRadius: "50%",
+    background: "rgba(255,255,255,0.12)", color: C.white, border: "1px solid rgba(255,255,255,0.3)",
+    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+    fontSize: 22, lineHeight: 1,
+  };
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`${alt}の写真`} onClick={onClose} style={{
+      position: "fixed", inset: 0, zIndex: 1000, background: "rgba(20,17,15,0.92)",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      padding: "clamp(16px, 4vw, 64px)",
+    }}>
+      <img src={images[index]} alt={alt} onClick={e => e.stopPropagation()} style={{
+        maxWidth: "100%", maxHeight: "100%", objectFit: "contain", boxShadow: "0 24px 80px rgba(0,0,0,0.4)",
+      }} />
+      <button type="button" aria-label="閉じる" onClick={onClose} style={{ ...btn, top: 16, right: 16 }}>×</button>
+      {n > 1 && (<>
+        <button type="button" aria-label="前の写真" onClick={e => { e.stopPropagation(); go(-1); }} style={{ ...btn, left: 12, top: "50%", transform: "translateY(-50%)" }}>‹</button>
+        <button type="button" aria-label="次の写真" onClick={e => { e.stopPropagation(); go(1); }} style={{ ...btn, right: 12, top: "50%", transform: "translateY(-50%)" }}>›</button>
+        <span style={{
+          position: "absolute", bottom: 16, left: "50%", transform: "translateX(-50%)",
+          fontFamily: F.mono, fontSize: 12, letterSpacing: "0.2em", color: "rgba(255,255,255,0.7)",
+        }}>{String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+      </>)}
+    </div>
   );
 }
 
@@ -1225,7 +1132,7 @@ function FaqItem({ q, a }) {
         }}
       >
         <span style={{
-          fontFamily: F.body, fontSize: 14, fontWeight: 400,
+          fontFamily: F.body, fontSize: 16, fontWeight: 500, lineHeight: 1.6,
           color: C.text,
         }}>{q}</span>
         <span style={{
@@ -1237,12 +1144,12 @@ function FaqItem({ q, a }) {
         }}>+</span>
       </button>
       <div style={{
-        maxHeight: open ? 200 : 0, overflow: "hidden",
+        maxHeight: open ? 320 : 0, overflow: "hidden",
         transition: `max-height ${timing.normal} ease`,
       }}>
         <p style={{
-          fontFamily: F.body, fontSize: 13, lineHeight: 2,
-          color: C.textMuted, paddingBottom: 24,
+          fontFamily: F.body, fontSize: 15, lineHeight: 1.9,
+          color: C.textBody, paddingBottom: 24, maxWidth: "40em",
         }}>
           {a}
         </p>
