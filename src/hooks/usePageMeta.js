@@ -4,9 +4,9 @@ import { useEffect } from "react";
    title を渡さなければトップ用の既定値。SPAなので検索エンジンには
    JS実行後の値が見える（事前生成はしていない）。 */
 export const SITE = "oblige";
-export const DEFAULT_TITLE = "oblige | ナイトタイムエコノミーのトータルプロデュース";
+export const DEFAULT_TITLE = "oblige | 夜の店の空間設計・ブランディング";
 export const DEFAULT_DESC =
-  "obligeは、建設・不動産・インテリア設計・飲食・マーケティング・ブランディングの6事業で、ナイトタイムエコノミーをトータルプロデュースします。";
+  "銀座・北新地を中心に、クラブ・ラウンジ・バーの内装設計とブランディングを手がける株式会社オブライジ。物件探しや集客支援までご相談いただけます。";
 
 function setMeta(name, content) {
   let el = document.querySelector(`meta[name="${name}"]`);

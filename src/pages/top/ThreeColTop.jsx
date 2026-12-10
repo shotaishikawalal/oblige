@@ -13,7 +13,7 @@ import { useLang } from "../../i18n/LanguageContext";
 
 const ORANGE = C.accent;
 const PAPER = "#FFFDF9";
-const MINCHO = "'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', serif";
+const MINCHO = F.mincho;
 const ITALIC = { fontFamily: F.heading, fontStyle: "italic", fontWeight: 800 };
 
 const DIV_PHOTOS = {
@@ -197,7 +197,7 @@ export default function ThreeColTop({ catchText }) {
                   <Mark variant={p.variant} size={54} />
                   <div>
                     <p style={{ fontFamily: F.heading, fontWeight: 700, fontSize: 12, letterSpacing: "0.14em", color: C.text }}>0{i + 1} / {p.sub?.toUpperCase()}</p>
-                    <h3 style={{ fontFamily: MINCHO, fontWeight: 900, fontSize: 28, lineHeight: 1.2, color: C.text }}>{p.label}</h3>
+                    <h3 style={{ fontFamily: MINCHO, fontWeight: 700, fontSize: 28, lineHeight: 1.2, color: C.text }}>{p.label}</h3>
                   </div>
                 </div>
                 <p style={{ fontFamily: F.body, fontWeight: 700, fontSize: 17, lineHeight: 1.7, marginTop: 16, color: C.text }}>
@@ -234,10 +234,10 @@ export default function ThreeColTop({ catchText }) {
                   <Note style={{ [i % 2 ? "left" : "right"]: 30, top: 36 }}>{i % 2 ? "BAR!" : "LIGHT!"}</Note>
                   <p style={{ position: "absolute", [i % 2 ? "left" : "right"]: 24, top: 86, width: 170,
                     fontFamily: F.body, fontSize: 14, lineHeight: 1.9, color: C.text }}>
-                    {lang === "ja" ? `${w.locationJa.split(" ")[0]}・${w.year}年。設計から施工まで一貫して担当。` : `${w.location}, ${w.year}. Design + Build.`}
+                    {lang === "ja" ? `${w.locationJa.split(" ")[0]}・${w.year}年。空間設計を担当。` : `${w.location}, ${w.year}. ${w.scope}.`}
                   </p>
                 </div>
-                <EndCard title={`${w.nameJa}`} meta={`${w.category} ／ ${w.year} ／ ${lang === "ja" ? "設計・施工" : w.scope}`}
+                <EndCard title={`${w.nameJa}`} meta={`${w.category} ／ ${w.year} ／ ${lang === "ja" ? "空間設計" : w.scope}`}
                   to="/interior-design" />
               </article>
             </Reveal>

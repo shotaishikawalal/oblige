@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { C, F, fontSize, spacing, timing } from "../styles/design-tokens";
 import { divisions } from "../data/divisions";
@@ -9,6 +9,7 @@ import { useLang } from "../i18n/LanguageContext";
 import { usePageMeta } from "../hooks/usePageMeta";
 import ThreeColTop from "./top/ThreeColTop";
 import BusinessGrid from "./top/BusinessGrid";
+import ContactCTA from "../components/ui/ContactCTA";
 
 /* ═══════════════════════════════════════════════════════
    oblige! — Top Page (White-first + Photo-driven)
@@ -16,13 +17,14 @@ import BusinessGrid from "./top/BusinessGrid";
    ═══════════════════════════════════════════════════════ */
 
 /* Photos for divisions (251206=ラウンジ, yamaneya=バー) */
+// 事業カードの絵（2026-12-10 実績写真→オブライジくんのイラストへ。飲食もキッチンカーの絵に）
+// 元絵：material/card-illust/（Codexの画像生成で作成・指示文も同じフォルダ）
 const divisionPhotos = {
-  construction:     "/251206-029.jpg",
-  "real-estate":    "/251206-051.jpg",
-  "interior-design":"/251206-003.jpg",
-  "food-beverage":  "/taiho-seika-package.png",
-  marketing:        "/yamaneya_1229.JPG",
-  branding:         "/251206-098.jpg",
+  "real-estate":    "/biz-illust/real-estate.webp",
+  "interior-design":"/biz-illust/interior-design.webp",
+  "food-beverage":  "/biz-illust/food-beverage.webp",
+  marketing:        "/biz-illust/marketing.webp",
+  branding:         "/biz-illust/branding.webp",
 };
 
 /* ── INTRO (session-once, with safety fallback) ── */
@@ -88,7 +90,7 @@ function Intro({ onComplete }) {
 }
 
 /* ── SECTION LABEL ── */
-function SectionHead({ en, ja, align = "left", light = false, mb = 48 }) {
+function SectionHead({ en, ja, align = "left", light = false, mb = 40 }) {
   const justifyMap = { left: "flex-start", center: "center", right: "flex-end" };
   return (
     <Reveal>
@@ -180,10 +182,10 @@ function HeroSection({ loaded }) {
         }}>
           <p className="home-hero-description" style={{
             fontFamily: F.label,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 700,
             letterSpacing: 5,
-            color: C.accent,
+            color: C.accentText,
             textTransform: "uppercase",
             marginBottom: 22,
           }}>
@@ -191,7 +193,7 @@ function HeroSection({ loaded }) {
           </p>
 
           <h1 style={{
-            fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', serif",
+            fontFamily: F.mincho,
             fontSize: "clamp(43px, 5.8vw, 88px)",
             fontWeight: 700,
             color: C.text,
@@ -301,7 +303,7 @@ function HeroSection({ loaded }) {
             }}>{h.tagline}</p>
             <p style={{
               fontFamily: F.body,
-              fontSize: 11,
+              fontSize: 12,
               color: C.textMuted,
               lineHeight: 1.7,
             }}>{h.taglineSub}</p>
@@ -330,8 +332,8 @@ function HeroSection({ loaded }) {
               >
                 <span style={{
                   fontFamily: F.mono,
-                  fontSize: 10,
-                  color: C.accent,
+                  fontSize: 12,
+                  color: C.accentText,
                   letterSpacing: "0.18em",
                 }}>0{i + 1}</span>
                 <span style={{
@@ -345,7 +347,7 @@ function HeroSection({ loaded }) {
                 }}>{div.nameEn}</span>
                 <span style={{
                   fontFamily: F.body,
-                  fontSize: 10,
+                  fontSize: 12,
                   color: C.textMuted,
                   lineHeight: 1.3,
                 }}>{t.divisions[div.id]?.nameJa || div.nameJa}</span>
@@ -362,13 +364,12 @@ function HeroSection({ loaded }) {
    HERO — GUNZE-style (Case A) — radial editorial poster
    Activated via ?style=gunze
    ═══════════════════════════════════════════════════════ */
-/* キャッチ候補（2026-12-07・石川「夜を狙え。はAIっぽい」を受けて。?catch=N で見比べる）
-   → 1「夜の街の、見立て屋。」に決定（2026-12-07）。正本は translations.js の hero.gunze。 */
+/* キャッチ候補（?catch=N で見比べる用。正本は translations.js の hero.gunze） */
 const CATCH_CANDIDATES = {
-  1: { headlinePre: "夜の街の、", headlineAccent: "見立て屋", headlinePost: "。" },
+  1: { headlinePre: "夜の店を", headlineAccent: "企画から設計する", headlinePost: "。" },
   2: { headlinePre: "その物件で、", headlineAccent: "店は開けますか", headlinePost: "。" },
   3: { headlinePre: "開ける前に、", headlineAccent: "ぜんぶ見る", headlinePost: "。" },
-  4: { headlinePre: "夜の店、", headlineAccent: "やるなら", headlinePost: "。" },
+  4: { headlinePre: "夜の店づくりを、", headlineAccent: "企画と設計から", headlinePost: "。" },
 };
 
 function HeroSectionGunze({ loaded, strong = false, night = false }) {
@@ -466,7 +467,7 @@ function HeroSectionGunze({ loaded, strong = false, night = false }) {
   return (
     <section className="home-hero-gunze" style={{
       minHeight: "100svh",
-      background: night ? "#16120E" : C.bg,
+      background: night ? C.dark : C.bg,
       position: "relative",
       overflow: "hidden",
       display: "flex",
@@ -501,7 +502,7 @@ function HeroSectionGunze({ loaded, strong = false, night = false }) {
             <defs>
               <path id="gunze-circle-outer" d="M 500 500 m -460 0 a 460 460 0 1 1 920 0 a 460 460 0 1 1 -920 0" />
             </defs>
-            <text fill={C.accent} fontFamily="'Montserrat', 'Noto Sans JP', sans-serif"
+            <text fill={C.accent} fontFamily="'Barlow', 'Zen Kaku Gothic New', sans-serif"
                   fontSize="32" fontWeight="700" letterSpacing="2" opacity="0.30">
               <textPath href="#gunze-circle-outer" startOffset="0">{orbitText}</textPath>
             </text>
@@ -516,7 +517,7 @@ function HeroSectionGunze({ loaded, strong = false, night = false }) {
             <defs>
               <path id="gunze-circle-inner" d="M 500 500 m -452 0 a 452 452 0 1 1 904 0 a 452 452 0 1 1 -904 0" />
             </defs>
-            <text fill={C.text} fontFamily="'Montserrat', 'Noto Sans JP', sans-serif"
+            <text fill={C.text} fontFamily="'Barlow', 'Zen Kaku Gothic New', sans-serif"
                   fontSize="27" fontWeight="700" letterSpacing="2.6" opacity="0.18">
               <textPath href="#gunze-circle-inner" startOffset="14%">{orbitText}</textPath>
             </text>
@@ -599,15 +600,15 @@ function HeroSectionGunze({ loaded, strong = false, night = false }) {
           <p style={{
             fontFamily: F.label, fontSize: "clamp(10px, 1vw, 13px)",
             fontWeight: 700, letterSpacing: 5,
-            color: C.accent, textTransform: "uppercase",
+            color: C.accentText, textTransform: "uppercase",
             marginBottom: 10, whiteSpace: "nowrap",
           }}>{h.title}</p>
           <h1 style={{
-            fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', serif",
+            fontFamily: F.mincho,
             fontSize: strong
               ? `clamp(36px, min(12vw, ${(88 / headLen).toFixed(2)}vw), 210px)`
               : `clamp(32px, min(8.2vw, ${(88 / headLen).toFixed(2)}vw), 142px)`,
-            fontWeight: 900,
+            fontWeight: 700,
             color: ink,
             lineHeight: breakAfterPre ? 1.2 : 1,
             letterSpacing: 0,
@@ -672,7 +673,7 @@ function HeroSectionGunze({ loaded, strong = false, night = false }) {
           };
           const hoverOn = e => {
             e.currentTarget.style.background = primary ? C.accentDark : ink;
-            e.currentTarget.style.color = primary ? C.text : (night ? "#16120E" : C.bg);
+            e.currentTarget.style.color = primary ? C.text : (night ? C.dark : C.bg);
             e.currentTarget.style.borderColor = primary ? C.accentDark : ink;
           };
           const hoverOff = e => {
@@ -682,7 +683,7 @@ function HeroSectionGunze({ loaded, strong = false, night = false }) {
           };
           const inner = (
             <>
-              <span style={{ fontFamily: F.body, fontSize: 10, opacity: 0.7 }}>0{i + 1}</span>
+              <span style={{ fontFamily: F.body, fontSize: 12, opacity: 0.7 }}>0{i + 1}</span>
               {h.pills?.[i] || p.label}
             </>
           );
@@ -754,7 +755,7 @@ function HeroEditorialVisual({ hit }) {
 
 /* ── MARQUEE TICKER BAND ── */
 function MarqueeBand() {
-  const text = "Find the Mark. Aim the Night. Hit the Scene.";
+  const text = "OBLIGE  ·  INTERIOR DESIGN  ·  BRANDING  ·  GINZA & KITASHINCHI";
   const dot = "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
   // Each copy needs enough repetitions to fill the viewport
   const single = Array(8).fill(text).join(dot) + dot;
@@ -944,7 +945,7 @@ function PhilosophyIcon({ id, label, sub, desc, active, onClick, onHoverEnter, o
         transition: "color 0.3s ease",
       }}>{label}</div>
       <div style={{
-        fontFamily: F.label, fontSize: 10,
+        fontFamily: F.label, fontSize: 12,
         color: C.textDim, letterSpacing: 3, textTransform: "uppercase",
         marginBottom: 16,
       }}>{sub}</div>
@@ -1047,8 +1048,8 @@ function PhilosophySection() {
               }}>
                 <span style={{
                   display: "inline-block", alignSelf: "flex-start",
-                  fontFamily: F.label, fontSize: 10, letterSpacing: 3,
-                  color: C.accent, textTransform: "uppercase",
+                  fontFamily: F.label, fontSize: 12, letterSpacing: 3,
+                  color: C.accentText, textTransform: "uppercase",
                   marginBottom: 12,
                 }}>{active.sub}</span>
                 <h3 style={{
@@ -1057,8 +1058,8 @@ function PhilosophySection() {
                   marginBottom: 20,
                 }}>{active.label}</h3>
                 <p style={{
-                  fontFamily: F.body, fontSize: "clamp(15px, 1vw, 15px)",
-                  lineHeight: 2.2, color: C.textMuted, letterSpacing: "0.02em",
+                  fontFamily: F.body, fontSize: fontSize.body,
+                  lineHeight: 1.9, color: C.textBody,
                 }}>{active.detail}</p>
               </div>
             </div>
@@ -1071,7 +1072,7 @@ function PhilosophySection() {
           <Reveal delay={0.5}>
             <p style={{
               fontFamily: F.body, fontSize: fontSize.small,
-              lineHeight: 2.2, color: C.textDim, maxWidth: 480, margin: "20px auto 0",
+              lineHeight: 1.9, color: C.textMuted, maxWidth: 480, margin: "20px auto 0",
               whiteSpace: "pre-line",
             }}>
               {t.philosophy.taglineSub}
@@ -1083,117 +1084,6 @@ function PhilosophySection() {
   );
 }
 
-/* ── CONTACT CTA — hive-inspired hover color shift ── */
-function ContactCTA() {
-  const { t } = useLang();
-  const navigate = useNavigate();
-  const [hovered, setHovered] = useState(false);
-  const ctaText = hovered ? C.white : C.text;
-  const ctaBody = hovered ? "rgba(255,255,255,0.72)" : C.textMuted;
-  const ctaBorder = hovered ? "rgba(255,255,255,0.38)" : "rgba(17,17,17,0.28)";
-
-  // The whole section acts as a link, but it contains real <a> children
-  // (mailto / Instagram) — nesting <a> in <a> is invalid HTML, so the wrapper
-  // is a div with link semantics instead.
-  return (
-    <section
-      id="contact"
-      role="link"
-      tabIndex={0}
-      aria-label={t.contact.heading}
-      onClick={() => navigate("/contact")}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/contact"); }
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        padding: "clamp(100px, 14vw, 180px) 0",
-        background: hovered ? C.accent : C.bgAlt,
-        position: "relative", overflow: "hidden",
-        borderTop: `1px solid ${C.border}`,
-        borderBottom: `1px solid ${C.border}`,
-        transition: "background 0.5s ease, border-color 0.5s ease",
-        cursor: "pointer",
-      }}
-    >
-      <div className="container" style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        flexWrap: "wrap", gap: 40,
-      }}>
-        {/* Left — text */}
-        <div>
-          <Reveal>
-            <h2 style={{
-              fontFamily: F.heading, fontSize: "clamp(36px, 5vw, 64px)",
-              fontWeight: 700, color: ctaText, lineHeight: 1.2, marginBottom: 20,
-              transition: "color 0.5s ease",
-            }}>
-              {t.contact.heading}
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p style={{
-              fontFamily: F.body, fontSize: fontSize.body,
-              color: ctaBody, lineHeight: 2,
-              whiteSpace: "pre-line",
-              transition: "color 0.5s ease",
-            }}>
-              {t.contact.desc}
-            </p>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div style={{ display: "flex", gap: 20, marginTop: 32, flexWrap: "wrap" }}>
-              <a href="mailto:info@oblige.jp" onClick={e => e.stopPropagation()} style={{
-                fontFamily: F.label, fontSize: 11, fontWeight: 500,
-                letterSpacing: 3, textTransform: "uppercase",
-                color: ctaText, borderBottom: `1px solid ${ctaBorder}`,
-                paddingBottom: 4, transition: `border-color ${timing.fast}`,
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = hovered ? C.white : C.accent; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = ctaBorder; }}
-              >
-                info@oblige.jp
-              </a>
-              <a href="https://www.instagram.com/oblige.co.ltd/" target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                fontFamily: F.label, fontSize: 11, fontWeight: 500,
-                letterSpacing: 3, textTransform: "uppercase",
-                color: ctaText, borderBottom: `1px solid ${ctaBorder}`,
-                paddingBottom: 4, transition: `border-color ${timing.fast}`,
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = hovered ? C.white : C.accent; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = ctaBorder; }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" />
-                  <circle cx="12" cy="12" r="5" />
-                  <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none" />
-                </svg>
-                Instagram
-              </a>
-            </div>
-          </Reveal>
-        </div>
-
-        {/* Right — arrow icon */}
-        <Reveal delay={0.2}>
-          <div style={{
-            width: 80, height: 80,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            transform: hovered ? "translate(8px, -8px)" : "none",
-            transition: `transform 0.4s ${timing.easeOut}`,
-          }}>
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke={hovered ? C.white : C.accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transition: "stroke 0.5s ease" }}>
-              <line x1="8" y1="40" x2="40" y2="8" />
-              <polyline points="20,8 40,8 40,28" />
-            </svg>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
 
 /* ── WORKS (selected interior projects → /interior-design) ── */
 function WorksSection() {
@@ -1201,9 +1091,9 @@ function WorksSection() {
   return (
     <section id="works" style={{ padding: spacing.sectionPadding + " 0" }}>
       <div style={{ maxWidth: 1560, margin: "0 auto", padding: "0 clamp(24px, 3vw, 48px)" }}>
-        <SectionHead en={t.works.sectionEn} ja={t.works.sectionJa} mb={32} />
+        <SectionHead en={t.works.sectionEn} ja={t.works.sectionJa} />
         <div style={{
-          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",   // 幅300pxの画面でも横にはみ出さない
           gap: "clamp(24px, 3vw, 48px)",
         }}>
           {INTERIOR_WORKS.map((w, i) => (
@@ -1251,7 +1141,7 @@ function WorksSection() {
 /* ═══════ PHOTO VARIANT (?style=photo, 2026-12-07 試作) ═══════
    ヒーロー＝実績写真を暗く敷いて白の大見出し。PHILOSOPHY＝写真カードで常時表示。
    今の既定（ポスター型）は残したまま、見比べるための版。 */
-const MINCHO = "'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', serif";
+const MINCHO = F.mincho;
 
 function HeroPhoto({ loaded }) {
   const { t, lang } = useLang();
@@ -1267,7 +1157,7 @@ function HeroPhoto({ loaded }) {
     <section aria-label="hero" style={{
       position: "relative", minHeight: "100svh", overflow: "hidden",
       display: "flex", alignItems: "flex-end",
-      background: "#14110E", color: "#fff",
+      background: C.darkAlt, color: "#fff",
     }}>
       <img src="/251206-003.jpg" alt="" aria-hidden="true" fetchPriority="high" style={{
         position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
@@ -1283,7 +1173,7 @@ function HeroPhoto({ loaded }) {
       }}>
         <p style={{ ...fade(0.1), fontFamily: F.label, fontSize: 12, fontWeight: 700, letterSpacing: 5,
           color: C.accent, textTransform: "uppercase", marginBottom: 18 }}>{h.title}</p>
-        <h1 style={{ ...fade(0.2), fontFamily: MINCHO, fontWeight: 900, lineHeight: 1.05,
+        <h1 style={{ ...fade(0.2), fontFamily: MINCHO, fontWeight: 700, lineHeight: 1.05,
           fontSize: "clamp(56px, 10vw, 168px)", letterSpacing: 0, fontFeatureSettings: '"palt" 1' }}>
           {g.headlinePre}<span style={{ color: C.accent }}>{g.headlineAccent}</span>{g.headlinePost}
         </h1>
@@ -1292,7 +1182,7 @@ function HeroPhoto({ loaded }) {
           color: "rgba(255,255,255,0.92)" }}>{h.taglineSub}</p>
         <div style={{ ...fade(0.5), display: "flex", flexWrap: "wrap", gap: 14, marginTop: 36 }}>
           <Link to="/contact" style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 52,
-            padding: "0 30px", borderRadius: 999, background: C.accent, color: C.text,
+            padding: "0 30px", borderRadius: 999, background: C.accent, color: C.onAccent,
             fontFamily: F.body, fontSize: 15, fontWeight: 700, letterSpacing: 1, textDecoration: "none" }}
             onMouseEnter={e => { e.currentTarget.style.background = C.accentDark; }}
             onMouseLeave={e => { e.currentTarget.style.background = C.accent; }}>
@@ -1309,7 +1199,7 @@ function HeroPhoto({ loaded }) {
         </div>
       </div>
       <p style={{ position: "absolute", right: "clamp(24px, 4vw, 64px)", bottom: 20, margin: 0,
-        fontFamily: F.label, fontSize: 11, letterSpacing: 2, color: "rgba(255,255,255,0.75)" }}>
+        fontFamily: F.label, fontSize: 12, letterSpacing: 2, color: "rgba(255,255,255,0.75)" }}>
         CLUB SHUKI — {lang === "ja" ? "北新地" : "Kitashinchi"} 2025
       </p>
     </section>
@@ -1356,8 +1246,8 @@ function PhilosophyCards() {
                   <span style={{ fontFamily: F.heading, fontSize: 13, fontWeight: 700, letterSpacing: "0.14em",
                     color: C.text, textTransform: "uppercase" }}>0{i + 1} / {v.sub}</span>
                 </div>
-                <h3 style={{ fontFamily: MINCHO, fontWeight: 900, fontSize: "clamp(28px, 2.6vw, 38px)",
-                  lineHeight: 1.25, marginTop: 14, color: C.text }}>{v.label}</h3>
+                <h3 style={{ fontFamily: F.heading, fontWeight: 900, fontSize: "clamp(26px, 2.4vw, 36px)",
+                  lineHeight: 1.3, letterSpacing: "0.04em", marginTop: 14, color: C.text }}>{v.label}</h3>
                 <p style={{ fontFamily: F.body, fontWeight: 700, fontSize: "clamp(16px, 1.25vw, 18px)",
                   lineHeight: 1.7, marginTop: 12, color: C.text }}>
                   {t.philosophy[v.id].benefit || v.desc.replace(/\n/g, "")}
@@ -1387,18 +1277,23 @@ function PhilosophyStrong() {
           gap: "clamp(40px, 4vw, 64px)" }}>
           {items.map((v, i) => (
             <Reveal key={v.id} delay={i * 0.12}>
+              {/* 2026-12-08 読みやすく：1項目＝見出し→一言→本文2行。全部中央にそろえ、
+                  本文は1行20字前後で手で改行（スマホ幅でも折り返さない長さ） */}
               <article style={{ textAlign: "center" }}>
-                <PhilosophyMark id={v.id} size={88} />
-                <p style={{ fontFamily: F.heading, fontSize: 13, fontWeight: 700, letterSpacing: "0.16em",
-                  textTransform: "uppercase", marginTop: 20, color: C.text }}>0{i + 1} / {v.sub}</p>
-                <h3 style={{ fontFamily: MINCHO, fontWeight: 900, fontSize: "clamp(32px, 3vw, 44px)",
-                  lineHeight: 1.2, marginTop: 10, color: C.text }}>{v.label}</h3>
+                <PhilosophyMark id={v.id} size={80} />
+                <p style={{ fontFamily: F.heading, fontSize: 12, fontWeight: 700, letterSpacing: "0.18em",
+                  textTransform: "uppercase", marginTop: 20, color: C.accentText }}>0{i + 1} / {v.sub}</p>
+                {/* 2026-12-10 石川「ここら辺、明朝じゃない方がいい」→ キャッチと同じ角ゴシックの太字に */}
+                <h3 style={{ fontFamily: F.heading, fontWeight: 900, fontSize: "clamp(30px, 2.8vw, 42px)",
+                  lineHeight: 1.3, letterSpacing: "0.04em", marginTop: 8, color: C.text }}>{v.label}</h3>
                 <p style={{ fontFamily: F.body, fontWeight: 700, fontSize: "clamp(16px, 1.25vw, 18px)",
-                  lineHeight: 1.7, marginTop: 16, color: C.text }}>
+                  lineHeight: 1.6, marginTop: 18, color: C.text }}>
                   {t.philosophy[v.id].benefit || v.desc.replace(/\n/g, "")}
                 </p>
-                <p style={{ fontFamily: F.body, fontSize: 15, lineHeight: 2, marginTop: 12, color: "#4A453E",
-                  textAlign: "left" }}>{v.detail}</p>
+                <span aria-hidden="true" style={{ display: "block", width: 24, height: 2, background: C.accent,
+                  margin: "16px auto 0" }} />
+                <p style={{ fontFamily: F.body, fontSize: 15, lineHeight: 1.9, marginTop: 16, color: "#4A453E",
+                  whiteSpace: "pre-line" }}>{v.detail}</p>
               </article>
             </Reveal>
           ))}
@@ -1412,7 +1307,8 @@ function PhilosophyStrong() {
 /* ═══════ SCROLL HERO (?style=scroll, 2026-12-07 試作) ═══════
    参考：巨大な一色の英字がスクロールで横に流れ、キャラが歩き、吹き出しに言葉が出る。
    その後、的（円）の窓が広がって夜の写真へ。原理だけ借り、言葉・絵・形はobligeのもの。 */
-const SCROLL_WORDS = ["立地を見る", "客層を見る", "動線を見る", "収益を見る", "見立てる。"];
+// 吹き出しの言葉は translations.js の hero.scrollWords（ja/en/zh）
+const SCROLL_WORDS_JA = ["立地を見る", "客層を読む", "動線を引く", "光を組む", "店をつくる"];
 // 言葉ごとにキャラが替わる（鍵＝物件／スマホ＝客層／椅子と色見本＝動線と内装／料理＝収益／的＝見立て）
 const SCROLL_CHARS = ["/hero-char-find.png", "/hero-char-reach.png", "/hero-char-design.png", "/hero-char-serve.png", "/hero-char-shape.png"];
 
@@ -1423,9 +1319,10 @@ function HeroScroll() {
   const { t, lang } = useLang();
   const h = t.hero;
   const catchIdx = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("catch") : null;
-  const cand = lang === "ja" ? (CATCH_CANDIDATES[catchIdx] || CATCH_CANDIDATES[1]) : null;
-  const catchText = cand ? `${cand.headlinePre}${cand.headlineAccent}${cand.headlinePost}` :
-    `${h.gunze?.headlinePre || ""}${h.gunze?.headlineAccent || ""}${h.gunze?.headlinePost || ""}`;
+  const cand = lang === "ja" && catchIdx ? CATCH_CANDIDATES[catchIdx] : null;
+  const cg = cand || h.gunze || {};
+  const catchPre = cg.headlinePre || "";
+  const catchRest = `${cg.headlineAccent || ""}${cg.headlinePost || ""}`;
   const wrapRef = useRef(null);
   const textRef = useRef(null);
   const walkerRef = useRef(null);
@@ -1441,8 +1338,11 @@ function HeroScroll() {
   // 既定＝Meshyで作った鍵の女の子（立体）をスクロールで1回転させる（2026-12-07 既定に）
   //   72コマ＝5°刻み。歩き出しは正面、歩きながら1回転して、右端で正面に戻る
   //   ?char=flat … 前の版（言葉ごとに手描きのキャラが入れ替わる）
-  const char3d = !(typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("char") === "flat");
+  //   2026-12-08 既定をキャラ「オブライジくん」（赤い全身タイツ＋黒ジャケット）に替えた
+  //   ?char=girl … 鍵の女の子（立体・1回転）／?char=flat … 手描きのキャラ
+  const charParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("char") : null;
+  const char3d = charParam === "girl";
+  const charFlat = charParam === "flat";
   const frameRef = useRef(null);
   const lastFrame = useRef(1);
   useEffect(() => {
@@ -1451,18 +1351,19 @@ function HeroScroll() {
   }, [char3d]);
 
   // 吹き出し：言葉を1字ずつ打って、消して、次へ
+  const scrollWords = h.scrollWords || SCROLL_WORDS_JA;
   useEffect(() => {
     let wi = 0, ci = 0, del = false, tm;
     const tick = () => {
-      const w = SCROLL_WORDS[wi];
+      const w = scrollWords[wi];
       if (!del) { ci++; if (ci > w.length) { del = true; tm = setTimeout(tick, 1100); return; } }
-      else { ci--; if (ci < 0) { del = false; ci = 0; wi = (wi + 1) % SCROLL_WORDS.length; setWIdx(wi); } }
+      else { ci--; if (ci < 0) { del = false; ci = 0; wi = (wi + 1) % scrollWords.length; setWIdx(wi); } }
       setWord(w.slice(0, Math.max(ci, 0)));
       tm = setTimeout(tick, del ? 45 : 110);
     };
     tm = setTimeout(tick, 600);
     return () => clearTimeout(tm);
-  }, []);
+  }, [scrollWords]);   // 言語を切り替えたら吹き出しの言葉も入れ替える
 
   // スクロール量 → 英字の横移動・キャラの歩き・円の窓
   useEffect(() => {
@@ -1474,17 +1375,26 @@ function HeroScroll() {
       const r = el.getBoundingClientRect();
       const total = el.offsetHeight - window.innerHeight;
       const p = Math.min(1, Math.max(0, -r.top / total));
-      const a = Math.min(1, p / 0.62);              // 前半：英字が流れる
-      const b = Math.min(1, Math.max(0, (p - 0.5) / 0.42)); // 後半：円が開く
+      // 2026-12-10：区間を 420vh→340vh に縮め、78% で出し切る。残りは相談ボタンを留めて見せる
+      const a = Math.min(1, p / 0.55);              // 前半：英字が流れる
+      const b = Math.min(1, Math.max(0, (p - 0.45) / 0.33)); // 後半：円が開く
       const vw = window.innerWidth;
       const tw = textRef.current ? textRef.current.scrollWidth : vw * 3;
-      if (textRef.current) textRef.current.style.transform = `translate3d(${vw * 0.08 - a * (tw - vw * 0.7)}px, 0, 0)`;
-      if (walkerRef.current) walkerRef.current.style.left = `${8 + a * 66}%`;
+      if (textRef.current) textRef.current.style.transform = `translate3d(${vw * 0.08 - a * (tw - vw * 0.7)}px, -50%, 0)`;
+      // 出発は、キャラも吹き出しも左に切れない位置から（キャラの半幅と吹き出しの半幅の大きい方＋余白）
+      if (walkerRef.current) {
+        const half = Math.max(walkerRef.current.offsetWidth, 150) / 2 + 14;
+        const startPx = Math.max(vw * 0.08, half);
+        walkerRef.current.style.left = `${startPx + a * (vw * 0.74 - startPx)}px`;
+      }
       if (char3d && frameRef.current) {
         const f = 1 + (Math.round(a * TURN_FRAMES) % TURN_FRAMES);
         if (f !== lastFrame.current) { frameRef.current.src = turnSrc(f); lastFrame.current = f; }
       }
-      if (tagRef.current) tagRef.current.style.opacity = String(1 - b * 1.6);
+      if (tagRef.current) {
+        tagRef.current.style.opacity = String(1 - b * 1.6);
+        tagRef.current.style.pointerEvents = b > 0.4 ? "none" : "auto";   // 消えたあとのボタンは押せないように
+      }
       const rad = b * Math.hypot(vw, window.innerHeight) * 0.62;
       if (holeRef.current) holeRef.current.style.clipPath = `circle(${rad}px at 50% 52%)`;
       if (stateRef.current) stateRef.current.style.opacity = String(Math.max(0, (b - 0.55) / 0.45));
@@ -1497,54 +1407,60 @@ function HeroScroll() {
   }, []);
 
   return (
-    <section ref={wrapRef} aria-label="hero" style={{ position: "relative", height: "420vh" }}>
-      <div style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden", background: C.bg }}>
-        {/* 巨大な英字（1色） */}
-        <div ref={textRef} aria-hidden="true" style={{
-          position: "absolute", top: "50%", left: 0, marginTop: "calc(-0.62 * clamp(150px, 26vw, 380px))",
-          whiteSpace: "nowrap", fontFamily: F.heading, fontWeight: 800, color: C.accent,
-          fontSize: "clamp(150px, 26vw, 380px)", lineHeight: 1, letterSpacing: "-0.02em", willChange: "transform",
-        }}>WE DESIGN THE NIGHT.</div>
-
-        {/* 歩くキャラ＋吹き出し */}
-        <div ref={walkerRef} aria-hidden="true" style={{
-          position: "absolute", left: "8%", top: "50%", width: char3d ? "clamp(200px, 22vw, 340px)" : "clamp(140px, 15vw, 230px)",
-          transform: "translate(-50%, -38%)", zIndex: 2,
-        }}>
-          <div style={{
-            position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 6,
-            minWidth: 150, minHeight: 40, padding: "8px 16px", background: "#fff", border: `2px solid ${C.text}`,
-            borderRadius: 10, boxShadow: `3px 3px 0 ${C.text}`, textAlign: "center",
-            fontFamily: F.body, fontWeight: 700, fontSize: 15, color: C.text, whiteSpace: "nowrap",
-          }}>
-            {word}<span style={{ opacity: 0.4 }}>|</span>
-            <span style={{ position: "absolute", left: "50%", top: "100%", width: 12, height: 12, background: "#fff",
-              borderRight: `2px solid ${C.text}`, borderBottom: `2px solid ${C.text}`,
-              transform: "translate(-50%, -5px) rotate(45deg)" }} />
-          </div>
-          {char3d ? (
-            <img ref={frameRef} src={turnSrc(1)} alt="" width="440" height="440"
-              style={{ width: "100%", height: "auto", display: "block", animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
-          ) : (
-          <div key={wIdx} style={{ animation: "heroCharPop 0.35s cubic-bezier(0.22, 1, 0.36, 1)" }}>
-              <img src={SCROLL_CHARS[wIdx]} alt="" style={{ width: "100%", display: "block",
-                animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
+    <section ref={wrapRef} aria-label="hero" style={{ position: "relative", height: "340vh" }}>
+      {/* 2026-12-10 組み直し：上に「文字の段」（和文の見出し→説明→二択。左端をそろえる）、
+          下に「キャラの帯」（流れる英字・歩くキャラ・吹き出し）。段と帯は重ならない作りにした。
+          以前は英字とキャラが画面の中央、和文が右下で、狭い幅や低い高さで重なっていた。 */}
+      <div className="hero-stage" style={{ background: C.bg }}>
+        {/* 文字の段 */}
+        <div ref={tagRef} className="hero-copy">
+          <h1 className="hero-copy__title">
+            {/* 読点のあとで折れるよう、2つの塊にする（PCは1行、スマホは2行） */}
+            <span>{catchPre}</span><span>{catchRest}</span>
+          </h1>
+          <p className="hero-copy__sub">{h.taglineSub}</p>
+          {h.askOpts && (
+            <div className="hero-ask">
+              <span className="hero-ask__lead">{h.askLead}</span>
+              <div className="hero-ask__btns">
+                {h.askOpts.map((o, i) => (
+                  <Link key={o} to={`/contact?stage=${i === 0 ? "open" : "renew"}`} className="hero-ask__btn">
+                    {o} <span aria-hidden="true">→</span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
-        {/* キャッチ（日本語） */}
-        <div ref={tagRef} style={{ position: "absolute", right: "clamp(24px, 6vw, 120px)", bottom: "clamp(64px, 14vh, 150px)",
-          textAlign: "right", zIndex: 3 }}>
-          <h1 style={{ fontFamily: F.body, fontWeight: 900, color: C.text, lineHeight: 1.3,
-            fontSize: "clamp(26px, 3.2vw, 48px)", letterSpacing: "0.02em" }}>{catchText}</h1>
-          <p style={{ fontFamily: F.body, fontWeight: 500, fontSize: "clamp(14px, 1.1vw, 16px)", color: C.text,
-            marginTop: 12, whiteSpace: "pre-line", lineHeight: 1.8 }}>{h.taglineSub}</p>
+        {/* キャラの帯：流れる英字（1色）＋歩くキャラ＋吹き出し */}
+        <div className="hero-band" aria-hidden="true">
+          <div ref={textRef} className="hero-band__text">WE DESIGN THE NIGHT.</div>
+          <div ref={walkerRef} className="hero-band__walker">
+            <div className="hero-band__bubble">
+              {word}<span style={{ opacity: 0.4 }}>|</span>
+              <span className="hero-band__tail" />
+            </div>
+            {!char3d && !charFlat ? (
+              <img src="/obliger.webp" alt="" width="880" height="880"
+                style={{ width: "100%", height: "auto", display: "block", animation: "heroWalkBob 0.7s ease-in-out infinite",
+                  // 赤い英字の上でも輪郭が消えないよう、地の色で細い縁取り
+                  filter: "drop-shadow(3px 0 0 #F2ECE4) drop-shadow(-3px 0 0 #F2ECE4) drop-shadow(0 3px 0 #F2ECE4) drop-shadow(0 -3px 0 #F2ECE4)" }} />
+            ) : char3d ? (
+              <img ref={frameRef} src={turnSrc(1)} alt="" width="440" height="440"
+                style={{ width: "100%", height: "auto", display: "block", animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
+            ) : (
+              <div key={wIdx} style={{ animation: "heroCharPop 0.35s cubic-bezier(0.22, 1, 0.36, 1)" }}>
+                <img src={SCROLL_CHARS[wIdx]} alt="" style={{ width: "100%", display: "block",
+                  animation: "heroWalkBob 0.7s ease-in-out infinite" }} />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 的（円）の窓 → 夜の写真 */}
         <div ref={holeRef} style={{ position: "absolute", inset: 0, zIndex: 4, clipPath: "circle(0px at 50% 52%)",
-          background: "#14110E", willChange: "clip-path" }}>
+          background: C.darkAlt, willChange: "clip-path" }}>
           <img src="/251206-003.jpg" alt="" aria-hidden="true" style={{ position: "absolute", inset: 0,
             width: "100%", height: "100%", objectFit: "cover", opacity: 0.55 }} />
           <div ref={stateRef} style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column",
@@ -1554,11 +1470,64 @@ function HeroScroll() {
               letterSpacing: "0.02em" }}>NIGHT TIME PRODUCERS</p>
             <p style={{ fontFamily: F.body, fontWeight: 700, fontSize: "clamp(15px, 1.2vw, 18px)", lineHeight: 2,
               marginTop: 28, maxWidth: 640, whiteSpace: "pre-line" }}>
-              {lang === "ja" ? "物件探しから内装設計・施工・開業後の集客まで。\n夜の店をつくる仕事を、ひとつの窓口で引き受けます。" : h.taglineSub}
+              {h.statement || h.taglineSub}
             </p>
-            <Link to="/contact" style={{ marginTop: 32, display: "inline-flex", alignItems: "center", gap: 10, minHeight: 52,
-              padding: "0 30px", borderRadius: 999, background: C.accent, color: C.text, fontFamily: F.body,
-              fontSize: 15, fontWeight: 700, letterSpacing: 1, textDecoration: "none" }}>{t.nav.cta} <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── STRENGTH（選ばれる理由）— 2026-12-10 組み直し ──
+   石川「ここがダサい。参考ページ（foodnia.co.jp/about）みたいに」。原理だけ借りる：
+   ・細い罫線で欄を区切り、左に欄の名前。行は「小さな番号＋太い見出し」と「説明文」を左右に分けて、間を広く空ける
+   ・写真は行ごとに付けず、角を丸くして大きさを変えて散らす。丸いシールを1つ添える
+   以前は「写真と文を左右交互に3回」で、どの行も同じ重さだった。 */
+const STRENGTH_PHOTOS = ["/251206-017.jpg", "/yamaneya_1255.JPG", "/251206-102.jpg"];
+function StrengthSection() {
+  const { t } = useLang();
+  const st = t.strength;
+  return (
+    <section id="strength" className="stg" style={{ padding: spacing.sectionPadding + " 0" }}>
+      <div className="container">
+        <div className="stg__rule" />
+        <div className="stg__grid">
+          {/* 左：欄の名前＋大きい写真（PCは読み進める間ついてくる） */}
+          <div className="stg__side">
+            <Reveal>
+              <h2 className="stg__label">
+                <span>{st.sectionEn}</span>
+                <small>{st.sectionJa}</small>
+              </h2>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div className="stg__hero">
+                <img src={STRENGTH_PHOTOS[0]} alt="" loading="lazy" />
+              </div>
+            </Reveal>
+          </div>
+
+          {/* 右：番号＋見出し ｜ 説明 */}
+          <div className="stg__rows" role="list">
+            {st.items.map((item, i) => (
+              <Reveal key={item.num} delay={0.06 * i}>
+                <div className="stg__row" role="listitem">
+                  <div className="stg__head">
+                    <span className="stg__num">{item.num}</span>
+                    <h3 className="stg__title">{item.title}</h3>
+                  </div>
+                  <p className="stg__desc">{item.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+            {/* 散らした小さい写真 */}
+            <Reveal delay={0.1}>
+              <div className="stg__photos" aria-hidden="true">
+                <img src={STRENGTH_PHOTOS[1]} alt="" loading="lazy" />
+                <img src={STRENGTH_PHOTOS[2]} alt="" loading="lazy" />
+              </div>
+            </Reveal>
           </div>
         </div>
       </div>
@@ -1624,70 +1593,23 @@ export default function TopPage() {
       {/* ═══════ MARQUEE TICKER ═══════ */}
       <MarqueeBand />
 
+      {/* ═══════ WORKS — 実績はヒーローのすぐ下へ（2026-12-10 石川の決定。本物の店の写真を早く見せる） ═══════ */}
+      <WorksSection />
+
       {/* ═══════ PHILOSOPHY — icons first ═══════ */}
       {usePhoto ? <PhilosophyCards /> : (usePoster2 || philStrong) ? <PhilosophyStrong /> : <PhilosophySection />}
 
       {/* ═══════ BUSINESS — bento grid ═══════ */}
       <section id="business" style={{ padding: spacing.sectionPadding + " 0" }}>
         <div style={{ maxWidth: 1560, margin: "0 auto", padding: "0 clamp(24px, 3vw, 48px)" }}>
-          <SectionHead en={t.business.sectionEn} ja={t.business.sectionJa} mb={20} />
+          <SectionHead en={t.business.sectionEn} ja={t.business.sectionJa} />
 
           <BusinessGrid photos={divisionPhotos} />
         </div>
       </section>
 
-      {/* ═══════ WORKS — selected projects ═══════ */}
-      <WorksSection />
-
-      {/* ═══════ STRENGTH — hive-inspired alternating layout ═══════ */}
-      <section style={{ padding: spacing.sectionPadding + " 0" }}>
-        <div className="container">
-          <SectionHead en={t.strength.sectionEn} ja={t.strength.sectionJa} />
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(80px, 10vw, 120px)" }}>
-            {t.strength.items.map((s, idx) => ({ ...s, image: ["/251206-017.jpg", "/yamaneya_1255.JPG", "/251206-102.jpg"][idx] })).map((item, i) => (
-              <Reveal key={i} delay={0.1}>
-                <div className="grid-2col" style={{
-                  display: "grid",
-                  gridTemplateColumns: i % 2 === 0 ? "1fr 1fr" : "1fr 1fr",
-                  gap: "clamp(40px, 6vw, 80px)",
-                  alignItems: "center",
-                }}>
-                  {/* Image — alternates left/right */}
-                  <div style={{ order: i % 2 === 0 ? 0 : 1, overflow: "hidden" }}>
-                    <img
-                      src={item.image} alt={item.title}
-                      style={{
-                        width: "100%", height: "100%", objectFit: "cover",
-                        aspectRatio: "4 / 3",
-                      }}
-                    />
-                  </div>
-
-                  {/* Text */}
-                  <div style={{ order: i % 2 === 0 ? 1 : 0 }}>
-                    <div style={{
-                      fontFamily: F.display, fontSize: "clamp(56px, 7vw, 88px)",
-                      fontWeight: 700, color: C.accent, lineHeight: 1, marginBottom: 20,
-                      opacity: 0.9,
-                    }}>{item.num}</div>
-                    <h3 style={{
-                      fontFamily: F.heading, fontSize: "clamp(20px, 2vw, 28px)",
-                      fontWeight: 600, color: C.text, marginBottom: 20,
-                      lineHeight: 1.4, letterSpacing: "0.02em",
-                    }}>{item.title}</h3>
-                    <p style={{
-                      fontFamily: F.body, fontSize: "clamp(15px, 1vw, 15px)",
-                      lineHeight: 2.2, color: C.textMuted,
-                      letterSpacing: "0.02em",
-                    }}>{item.desc}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ═══════ STRENGTH — 参考ページ型（罫線・番号と見出し・説明の3列＋角丸の写真） ═══════ */}
+      <StrengthSection />
 
       {/* ═══════ COMPANY (light surface) ═══════ */}
       <section id="company" style={{ padding: spacing.sectionPadding + " 0" }}>
